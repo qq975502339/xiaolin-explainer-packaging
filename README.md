@@ -48,9 +48,9 @@ An agent skill with a Remotion engine. It turns talking-head clips into explaine
 
 每个版式都读主题，所有画风下都能直接用。讲到哪一项，哪一项就亮起，其余压暗。折线图可以跟着台词分段画（`reveal`），讲到哪一年就画到哪一年。示例在 `templates/scenes_gallery.py`。这里只有骨架，做片时要按上一节加画法。
 
-### 7 套整体画风（v1.6）
+### 8 套整体画风（v1.7）
 
-![同一份跨题材分镜（AI、城市、医疗）在 7 套画风下的样子：片名、巨型数字、流程卡、对比卡、折线图、计算器、片尾](docs/styles7.jpg)
+![同一份跨题材分镜（AI、城市、医疗）在 8 套画风下的样子：片名、巨型数字、流程卡、对比卡、折线图、计算器、片尾](docs/styles8.jpg)
 
 主题是整套画风：底图、材质、字体、配色、动效、片名卡和片尾卡一起换。它不绑定选题，上图每一行都用同一份分镜，讲的是 AI、城市通勤和门诊三个不相干的题目。选题相关的东西（照片、道具、图表内容）每期按画法另做。在 `project.json` 里写 `"theme": "chalk"` 这样一个词就能整片换风格，分镜代码不用改。
 
@@ -63,6 +63,7 @@ An agent skill with a Remotion engine. It turns talking-head clips into explaine
 | `casefile` · 档案证据墙 | 软木板、马尼拉卷宗、图钉、红线、台灯光，红笔批注 | 调查、揭秘、事件复盘 |
 | `chalk` · 黑板粉笔 | 深绿石板、木框、粉笔手写，浅色页是横线练习纸 | 讲原理、算账、教学 |
 | `pixelgame` · 像素关卡 | 8-bit 草地天空关卡、城堡砖墙，逐格跳帧，像素字体 | 游戏、年轻向、闯关式叙事 |
+| `ghibli` · 吉卜力水彩 | 暮色天空与层叠山丘、暖阳片名、淡彩水彩纸，笔触洇开 | 人文、自然、成长、温柔叙事 |
 
 旧主题仍然可用：`blueprint`（工程蓝图）、`desk`（桌面实物）、`editorial`（现代杂志），以及 v1.2 的 `finance_classic`、`press_classic`、`terminal_classic`。
 
@@ -76,28 +77,64 @@ An agent skill with a Remotion engine. It turns talking-head clips into explaine
 
 ## 能做什么
 
-输入是两样东西：每句台词一段 1920×1080 的出镜 mp4，以及每句的朗读文本和字幕文本。输出是讲解画面、字幕、转场、配乐和音效合成后的成片。
+输入可以是两样东西：每句台词一段 1920×1080 的出镜 mp4，以及每句的朗读文本和字幕文本；也可以**只给一张人物正脸照 + 逐句文案 `script.json`**，用内置的配音 + 数字人脚本逐句生成口播片段，再接同一套包装流程。输出是讲解画面、字幕、转场、配乐和音效合成后的成片。
 
 | 部分 | 内容 |
 |---|---|
 | 主版式 | 巨型数字 `bignum`、卡片墙 `wall`、白卡图表 `paper`、整页文档加荧光笔 `docpage`、真实网页截图 `webshot`（浏览器外框，荧光笔、下划线、红框、聚光，跟着台词滚动）、实体卡 `ent6`、大公式条 `formula6`、白底计算器 `ui` |
 | 扩展版式 | 折线图 `line6`、时间轴 `timeline6`、饼图和环形图 `pie6`、流程图 `flow6`、树状拆解 `tree6`、世界地图 `map6`（国家上色、航线、脉冲点）、左右对比 `vs6`、关系图 `graph6`（持股、资金流） |
 | 画法 | 版式当骨架，每期按选题定制：照片背景（压暗、虚化、慢推）、为本期生成的道具（`prop`：待机动作、沿路径移动、成串流动）、象形图 `stack6`（道具堆成柱，或网格里一部分换图），以及每个骨架上的素材槽（骑在线头的道具、切成扇区的实物、沿航线开的载具、角色节点、沿边流动的道具）。道具画风 20 种（`prop_look`），每种有提示词、小样和阴影方式 |
-| 主题 | 7 套不绑定选题的整体画风：`finance`（默认）、`press`、`terminal`、`banknote`、`casefile`、`chalk`、`pixelgame`；另有 `blueprint`、`desk`、`editorial` 等旧主题。每套有自己的底图、纹理、字体、配色、动效、卡片材质、片名卡和片尾卡。在 `project.json` 里切换，单个场景可以换底图 |
+| 主题 | 8 套不绑定选题的整体画风：`finance`（默认）、`press`、`terminal`、`banknote`、`casefile`、`chalk`、`pixelgame`、`ghibli`；另有 `blueprint`、`desk`、`editorial` 等旧主题。每套有自己的底图、纹理、字体、配色、动效、卡片材质、片名卡和片尾卡。在 `project.json` 里切换，单个场景可以换底图 |
 | 其他元素 | 片名卡、章节卡、片尾卡、照片卡、真实 Logo 片 `logo`、图标砖墙 `tiles`、标签、小人、金币流、印章、弹幕、对话气泡、手绘圈等约 25 种；25 个 2.5D 图标和 12 个图标方块 |
-| 计时 | 元素入场对齐台词关键词：`S.k('关键词', -0.15)` |
+| 口播生成 | `temp_voice.py`：豆包语音合成 3.0（可选 edge-tts，也支持自有 `voice/<id>.final.wav`）逐句配音，输出 `voice/<id>.wav` 和逐字时间；`gen_host.py`：用一张人物图经 Vidu S3 云端离线 API 按句生成数字人（含缓存/续查/离线复用），封装成 1920×1080、24fps、带配音的 `public/clips/<id>.mp4`，并自动写好 `timeline.json`。已有口播 mp4 的流程不变 |
+| 计时 | 元素入场对齐台词关键词：`S.k('关键词', -0.15)`；配音+数字人生成的时间线自带 TTS 精确字时刻，`S.k` 优先用它 |
 | 镜头和转场 | 镜头跟随当前项；场景间自动分配推拉、甩镜、推移、闪白、旋转推近 |
 | 画中画 | 全屏、圆形、矩形三种 |
-| 声音 | 人声、配乐、合成音效（嗖声、重击声等）混音，响度归一到 -16 LUFS |
+| 声音 | 人声（已有口播或 TTS 配音）、配乐、合成音效（嗖声、重击声等）混音，响度归一到 -16 LUFS |
 | 资料检索 | 每种版式要查的资料、来源分级、事实文件模板；Wikimedia Commons 自由许可照片的搜索和下载脚本，自动生成署名 |
-| 真实素材 | `web_shot.mjs`：用无头 Chrome 截网页，输出原文短语的像素坐标给荧光笔定位，能把指定段落滚进画面、模糊图片社照片；`commons_logo.py`：从 Wikimedia Commons 下载 Logo 并记录许可。拍历史版本的方法（GitHub 历史提交、Wayback 存档）写在 `research.md` |
+| 真实素材 | `web_shot.mjs`：用无头 Chrome 截网页，输出原文短语的像素坐标给荧光笔定位，能把指定段落滚进画面、模糊图片社照片；`commons_logo.py`：从 Wikimedia Commons 下载 Logo 并记录许可；`commons_photo.py`：抓自由许可照片和署名。拍历史版本的方法（GitHub 历史提交、Wayback 存档）写在 `research.md` |
+| 视频与抠像 | `footage.py`：YouTube 搜索、下载 1080p（可只下一段/只下音频）、带时间码联系表、镜头切点、裁 1920×1080/24fps 片段、24fps 抽帧、50ms 响度波形；`matte.py` + `matte_clean.py` + `matte_despill.py` 逐帧抠人成透明 PNG 序列，`add_cut()` 直接叠进分镜；`cut_img.py` 静态抠图 |
+| 原声剪口 | `footage.py wave` 挑干净入出点；`script.json` 的 `bite` 写原声片段（多段、字幕、增益），`make_bites.py` 生成 1920×1080/24fps 带原声片段，自动排进 `timeline.json` 并混音；`mix_audio.py` 按片段增益处理 |
 | 质检 | 关键帧审片拼图；整片视频帧和静帧逐帧对比 |
 
 风格规则写在 `references/style-bible.md`。规则来自对她 5 期公开视频的逐帧拆解，例如"主体要被画面边缘裁切，或者占画面 60% 以上""每 2–3 个深色场景插 1 个白纸场景"。
 
+### 口播闭环：配音 + 数字人（v1.8）
+
+只有一张人物照和文案时，不用另找工具，在工程根目录里三步接上：
+
+```bash
+python3 <skill>/scripts/temp_voice.py script.json                          # 豆包 TTS 3.0 逐句配音 + 字时刻 → voice/
+python3 <skill>/scripts/gen_host.py . --image assets/host/portrait.png     # Vidu S3 逐句数字人 → public/clips/<id>.mp4 + timeline.json
+python3 story_core.py timeline.json scenes.py                              # 之后照常写分镜、渲染、混音、finalize
+```
+
+`gen_host.py --dry-run` 只预览每句时长和表演动作，不上传、不计费；`--offline` 只复用 `host_gen/` 里的已有视频。密钥放在工程根目录或 skill 根目录的 `.env`（模板 `xiaolin-explainer-packaging/.env.example`）。缓存与重试、`script.json` 格式、精确字时刻、限制都在 `references/avatar-voice.md`。
+
+### 实拍素材：视频下载、抽帧、抠像、原声剪口（v1.9）
+
+从 wallstreet-explainer 移植的素材能力，全部收在 `footage.py` 和配套脚本里，详见 `references/footage.md`：
+
+```bash
+python3 <skill>/scripts/footage.py search "NVIDIA Blackwell b-roll" -n 8
+python3 <skill>/scripts/footage.py get <id或url> -o nvda_gtc                  # → footage/nvda_gtc.mp4
+python3 <skill>/scripts/footage.py sheet footage/nvda_gtc.mp4 --step 2         # 带时间码联系表
+python3 <skill>/scripts/footage.py scenes footage/nvda_gtc.mp4                 # 镜头切点
+python3 <skill>/scripts/footage.py clip footage/nvda_gtc.mp4 71.8 3.2 public/broll/nvda_gtc.mp4
+python3 <skill>/scripts/footage.py wave footage/nvda_gtc.mp4 101.2 103.8       # 原声波形挑点
+python3 <skill>/scripts/footage.py extract clips.json                          # 24fps 抽帧 → frames/
+python3 <skill>/scripts/matte.py frames/jensen public/cut/jensen               # 逐帧抠像 → public/cut/
+python3 <skill>/scripts/make_bites.py .                                        # script.json 的 bite → public/clips/bite_*.mp4
+```
+
+- 下载第三方视频仅用于评论、解读性质的引用，必须在事实文件/CREDITS 写清频道、标题、链接、时间点；平台禁止转载/搬运的不要用。
+- 抽帧固定 1920×1080、24fps（和 xiaolin 引擎一致）；逐帧抠像输出透明 PNG 序列 + `box.json`，分镜里用 `add_cut(sc, t, 'jensen', x=, y=, w=)`。
+- 原声剪口：`script.json` 句子后加 `"bite": {"parts": [[源文件, 入点秒, 时长秒, 字幕, 增益dB]]}`；先 `temp_voice.py` → `make_bites.py` → `gen_host.py`/`build_timeline.py`。
+- 可选依赖：`yt-dlp`（只在 `search/get` 需要）、`opencv-python`（`matte_clean/despill`）、onnxruntime + Pillow（`matte` 首次自动下载模型）。
+
 ## 不做什么
 
-- 不生成出镜画面。出镜片段要用别的工具生成或自己拍摄。
+- 不强制你拍口播：出镜片段可以自己拍/用别的工具生成，也可以用内置的配音 + 数字人脚本从一张人物图和文案逐句生成（需要配置 `VOLC_SPEECH_API_KEY` 和 `VIDU_API_KEY`，见 `references/avatar-voice.md`）。
 - 不写口播稿。
 - 骨架（图形语言）只有这一套。主题换的是材质、底图、字体、动效和片名片尾；骨架本身要改组件代码。
 - 道具不随选题自动生成。在 Manus 里用图像生成工具按 `treatment.md` 的提示词生成；没有图像生成工具时，要自己准备透明 PNG。
@@ -125,6 +162,8 @@ An agent skill with a Remotion engine. It turns talking-head clips into explaine
 - Node 18 或更高版本、ffmpeg、python3（带 numpy 和 Pillow）。
 - `npm install` 和第一次渲染要联网。第一次渲染时，Remotion 会下载 Chrome。
 - 只在 macOS（Apple Silicon）上测试过。其他系统默认用软件渲染 `swangle`，可以用环境变量 `REMOTION_GL` 改。
+- 要用内置配音 + 数字人时，再把 `VOLC_SPEECH_API_KEY`、`VIDU_API_KEY` 写进工程根目录或 skill 根目录的 `.env`（模板见 `xiaolin-explainer-packaging/.env.example`）；只用已有口播视频不需要。
+- 素材工具的额外依赖都是可选的：`yt-dlp` 用于 `footage.py search/get`（优先 `YTDLP_BIN`，其次桌面 `yt-dlp/yt-dlp.exe`，最后 PATH）；`opencv-python` 用于 `matte_clean/despill`；`onnxruntime` + Pillow 用于 `matte.py`（首次会下载 isnet 模型到 `~/.rembg`）。
 
 然后跑演示工程：
 
@@ -162,10 +201,13 @@ xiaolin-explainer-packaging/
 │   ├── treatment.md            每期按选题定制画法：设计表、照片背景、20 种道具画风、素材槽
 │   ├── layouts.md              每个版式的参数和示例
 │   ├── storyboard-api.md       timeline.json 格式、分镜 API、渲染命令
+│   ├── avatar-voice.md         配音 + 数字人口播闭环：script.json、TTS、Vidu S3、缓存、限制
+│   ├── footage.md              视频下载、抽帧、逐帧抠像、原声剪口：footage.py、matte*.py、make_bites、许可
 │   └── research.md             资料检索规范、网页截图和 Logo、图片和商标权利
-├── scripts/                    new_project、render_chunks、mix_audio、finalize、sheet、audit、commons_photo、commons_logo、web_shot、build_world、prop_prep
+├── .env.example                配音（豆包 TTS）和数字人（Vidu S3）密钥模板（另有可选 YTDLP_BIN）
+├── scripts/                    new_project、render_chunks、mix_audio、finalize、sheet、audit、commons_photo、commons_logo、web_shot、build_world、prop_prep、temp_voice、gen_host、build_timeline、make_bites、footage、matte、matte_clean、matte_despill、cut_img、vidu_avatar、host_motion、voice_timing、volc_media、env_util
 └── templates/
-    ├── engine/                 Remotion 工程（src/、src/styles7 七套画风、src/geo 地图数据、public/fonts、public/icons、public/styles7 和 public/plates 底图、public/tex 纹理）
+    ├── engine/                 Remotion 工程（src/、src/styles7 八套画风、src/geo 地图数据、public/fonts、public/icons、public/styles7 和 public/plates 底图、public/tex 纹理）
     ├── scenes_example.py       覆盖 7 种主版式的示例分镜
     ├── scenes_gallery.py       8 种扩展版式的示例分镜，只有骨架（配 timeline_gallery.json）
     ├── scenes_treat.py         画法示例：骨架加照片和道具（配 timeline_treat.json）
@@ -205,3 +247,5 @@ v1.4 把版式改成骨架：每期按选题定制画法，图形压在选题照
 v1.5 把道具画风和主题拆开，从 6 种扩到 20 种。每种都用同一组测试主体（咖啡豆小人和货轮）在适合的主题里渲染过，分别检查了深底和白纸页上的效果。
 
 v1.6 重做整体画风。先出了 20 套风格板，保留其中 7 套（剪纸印刷、报刊纸本、复古终端、纸币雕版、档案证据墙、黑板粉笔、像素关卡），每套重写了材质、字体、配色、动效、片名卡和片尾卡，底图全部重新生成，只放材质、不放任何选题物件。每套都用 AI、城市、医疗三个不相干的选题渲染检查过。旧主题保留。
+
+v1.7 新增第 8 套整体画风 `ghibli`（吉卜力水彩）：暮色天空与暖阳、水彩山丘、淡彩纸面，思源宋体粗标题配暖色笔墨下划线，默认道具画风为 `watercolor`。底图同样只放材质，用 AI、城市、医疗三个选题的 9 个画面渲染检查过。

@@ -223,7 +223,8 @@ export const BigNum: React.FC<any> = ({e, t}) => {
   const size = (e.size ?? 520) * (N.scale ?? 1), card = N.card;
   const onCard = card === 'clip' || card === 'index';
   const kc = e.kc ?? N.kc ?? (onCard ? (card === 'index' ? '#e2543f' : '#c23a2d') : TH.ink2), cc = e.cc ?? N.cc ?? (onCard ? '#1b1a18' : TH.ink);
-  const tsK = TH.name === 'terminal' ? phosphorTs('51,255,136', size / 300) : undefined, tsC = TH.name === 'terminal' ? phosphorTs('255,176,0', size / 400) : undefined;
+  const tsK = TH.name === 'terminal' ? phosphorTs('51,255,136', size / 300) : TH.name === 'ghibli' ? '0 2px 14px rgba(18,42,50,.42)' : undefined;
+  const tsC = TH.name === 'terminal' ? phosphorTs('255,176,0', size / 400) : TH.name === 'ghibli' ? '0 2px 12px rgba(18,42,50,.5)' : undefined;
   const numEl = e.grad || e.color ? <GText txt={txt} font={e.font ?? 'num'} size={size} grad={e.grad} color={e.color} ext={e.ext ?? true} glow={e.glow ?? false} ls={e.ls ?? 4} />
     : <GText txt={txt} font={N.font} size={size} grad={N.grad} color={N.color} blend={N.blend} ext={N.ext} extc={N.extc} glow={false} phosphor={N.phosphor} ls={N.ls ?? 4} weight={N.weight ?? W900(N.font)} flat={TH.light || onCard} />;
   const unitEl = e.unit && <span style={{marginLeft: size * 0.04, marginBottom: size * 0.12}}>

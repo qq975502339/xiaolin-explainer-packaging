@@ -1,6 +1,6 @@
 ---
 name: xiaolin-explainer-packaging
-description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包装。包含 Remotion 版式组件库（巨型数字、卡片墙、白卡图表、整页文档荧光笔、真实网页截图荧光笔和聚光、真实 Logo、实体卡、大公式条、白底计算器、折线图、时间轴、饼图和环形图、流程图、树状拆解、世界地图（国家上色和航线）、左右对比、关系图（持股和资金流）、片名和章节卡、画中画、转场），每期按选题定制画法（版式只当骨架，压在选题的真实照片上，放本期生成的道具：道具骑在折线头上、把实物切成饼图、载具沿航线开、象形图堆叠和网格、角色节点和沿边流动的道具），20 种道具画风（贴纸、剪纸、粉笔、黏土、软胶玩具、复古广告、孔版、扁平杂志、单线、波普、实物棚拍、水彩、版画、木刻、水墨、拼贴、白线稿、剖视图、霓虹、像素，每种带提示词、小样和阴影方式），7 套不绑定选题的整体画风（剪纸印刷、报刊纸本、复古终端、纸币雕版、档案证据墙、黑板粉笔、像素关卡，各有专属底图、材质、字体、动效和片名片尾，换一个词整片换风格；另保留工程蓝图、桌面实物、现代杂志等旧主题），资料检索规范（每种版式要查的数据和原文、来源分级、事实文件模板、网页截图和原文定位脚本、Wikimedia Commons 照片和 Logo 下载脚本）、按台词关键词计时的分镜 API、分块渲染、人声加音乐加合成音效的混音，以及逐帧质检。适用场景：把出镜口播片段包装成小Lin说式的讲解画面；复刻或改进"一口气了解……"类视频的图形语言；给已有口播视频重做讲解包装。
+description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包装；含口播闭环：豆包语音合成 3.0 / edge 逐句配音 + Vidu S3 数字人从一张人物图逐句生成 1920×1080 口播片段，自动生成 timeline.json 并接上分镜渲染与混音（也支持直接包装已有口播视频）；含素材工具：YouTube 搜索/下载 1080p、联系表、镜头切点、裁 1920×1080/24fps、24fps 抽帧、逐帧抠像 PNG 序列（add_cut 叠加）和原声波形/剪口（bite + make_bites）。包含 Remotion 版式组件库（巨型数字、卡片墙、白卡图表、整页文档荧光笔、真实网页截图荧光笔和聚光、真实 Logo、实体卡、大公式条、白底计算器、折线图、时间轴、饼图和环形图、流程图、树状拆解、世界地图（国家上色和航线）、左右对比、关系图（持股和资金流）、片名和章节卡、画中画、转场），每期按选题定制画法（版式只当骨架，压在选题的真实照片上，放本期生成的道具：道具骑在折线头上、把实物切成饼图、载具沿航线开、象形图堆叠和网格、角色节点和沿边流动的道具），20 种道具画风（贴纸、剪纸、粉笔、黏土、软胶玩具、复古广告、孔版、扁平杂志、单线、波普、实物棚拍、水彩、版画、木刻、水墨、拼贴、白线稿、剖视图、霓虹、像素，每种带提示词、小样和阴影方式），8 套不绑定选题的整体画风（剪纸印刷、报刊纸本、复古终端、纸币雕版、档案证据墙、黑板粉笔、像素关卡、吉卜力水彩，各有专属底图、材质、字体、动效和片名片尾，换一个词整片换风格；另保留工程蓝图、桌面实物、现代杂志等旧主题），资料检索规范（每种版式要查的数据和原文、来源分级、事实文件模板、网页截图和原文定位脚本、Wikimedia Commons 照片和 Logo 下载脚本）、按台词关键词计时的分镜 API、分块渲染、人声加音乐加合成音效的混音，以及逐帧质检。适用场景：把出镜口播片段包装成小Lin说式的讲解画面；复刻或改进"一口气了解……"类视频的图形语言；给已有口播视频重做讲解包装。
 ---
 
 # 小Lin说讲解包装
@@ -16,6 +16,8 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 - `references/treatment.md`：每期按选题定制画法。她原片里哪些固定、哪些按选题变，画法设计表，照片背景，20 种道具画风怎么挑、提示词怎么写、生成后怎么处理（目录在 `templates/prop_styles.json`，小样在 `templates/prop_styles/`），每个骨架的素材槽。规划场景时必须读。
 - `references/layouts.md`：每个版式组件的参数、示例调用和陷阱。写分镜时读。v7 新增的 8 个版式（`line6` `timeline6` `pie6` `flow6` `tree6` `map6` `vs6` `graph6`）的完整示例在 `templates/scenes_gallery.py`，配套演示时间线是 `templates/timeline_gallery.json`。骨架加照片和道具的完整示例在 `templates/scenes_treat.py`（时间线 `templates/timeline_treat.json`，素材 `templates/demo_assets/`），写分镜时以它为准。
 - `references/storyboard-api.md`：`timeline.json` 和 `project.json` 格式、分镜 API、关键词计时、审片和渲染命令。第一次搭工程时读。
+- `references/avatar-voice.md`：没有现成口播视频时，用一张人物图 + `script.json` 走豆包 TTS 配音、Vidu S3 数字人逐句生成、自动写 `timeline.json` 的完整闭环（密钥、缓存、dry-run、离线复用）。要走数字人时读。
+- `references/footage.md`：视频下载（`footage.py search/get`）、联系表与镜头切点（`sheet/scenes`）、原声波形（`wave`）、裁 b-roll（`clip`）、24fps 抽帧（`extract`）、逐帧抠像（`matte*.py` + `add_cut`）、原声剪口（`script.json` 的 `bite` + `make_bites.py`）和许可注意。要用实拍视频/抠像/原声时读。
 
 ## 环境
 
@@ -23,6 +25,8 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 - 只在 macOS（Apple Silicon）上实测过。其他系统默认用软件渲染 `swangle`，可以用环境变量 `REMOTION_GL` 改。
 - 字体：模板带 8 个 SIL OFL 字体，许可证见 `templates/engine/public/fonts/LICENSES.txt`。优设标题黑（`YouShe.ttf`）可能不在包里。`new_project.sh` 会在 `$YOUSHE_TTF` 和常见字体目录里找；找不到时，提示用户从 https://www.uisdc.com/uisdc-first-free-font 下载，存为 `public/fonts/YouShe.ttf`。缺这个字体时，标题和字幕回退到思源黑体最粗字重（900），没有斜切，风格会明显变弱。
 - Remotion 许可：个人、3 人以内的公司和非营利组织可以免费使用，包括商用。4 人以上的公司要买公司授权（https://www.remotion.pro/license）。
+- 配音和数字人（可选，按需配置）：工程根目录或 skill 根目录的 `.env` 里写 `VOLC_SPEECH_API_KEY`（豆包语音合成 3.0）和 `VIDU_API_KEY`（Vidu S3 数字人），模板见 `.env.example`。只用已有口播视频时不需要这两个密钥；edge-tts 也不需要密钥。
+- 素材工具（可选）：`footage.py search/get` 需要 `yt-dlp`（优先 `YTDLP_BIN`，其次桌面 `yt-dlp/yt-dlp.exe`，最后 PATH）；`wave` 需要 numpy；`matte*.py` 需要 onnxruntime + Pillow（首次自动下载 ~/.rembg 的 isnet 模型），`matte_clean.py` / `matte_despill.py` 需要 opencv-python。其他命令只要 ffmpeg/ffprobe。
 
 ## 工作流
 
@@ -31,13 +35,14 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 - 底图：有没有固定在用的底图（深色底、片名底、片尾底、白纸底）？
   - 有：放进 `public/plates/`，写进 `project.json` 的 `theme`（见 `layouts.md` 的"主题"）。
   - 要新生成：请对方给频道名或品牌色、题材关键词、1–3 张喜欢的参考图，按"主题"一节的要求生成，先给对方看底图再往下做。
-  - 都没有：从 7 套主力画风里选。画风按叙事气质选，不按行业绑定：拆账讲道理用 `finance`（剪纸印刷），回看历史用 `press`（报刊纸本），讲技术和系统用 `terminal`（复古终端），讲钱和权威用 `banknote`（纸币雕版），调查揭秘用 `casefile`（档案证据墙），讲原理和教学用 `chalk`（黑板粉笔），年轻向和闯关式叙事用 `pixelgame`（像素关卡）。拿不准时，用演示工程的 `timeline_cross.json` + `scenes_cross.py` 把 2–3 套候选各渲一组关键帧给对方挑（见 `layouts.md` 的"主题"）。
+  - 都没有：从 8 套主力画风里选。画风按叙事气质选，不按行业绑定：拆账讲道理用 `finance`（剪纸印刷），回看历史用 `press`（报刊纸本），讲技术和系统用 `terminal`（复古终端），讲钱和权威用 `banknote`（纸币雕版），调查揭秘用 `casefile`（档案证据墙），讲原理和教学用 `chalk`（黑板粉笔），年轻向和闯关式叙事用 `pixelgame`（像素关卡），人文自然和温柔叙事用 `ghibli`（吉卜力水彩）。拿不准时，用演示工程的 `timeline_cross.json` + `scenes_cross.py` 把 2–3 套候选各渲一组关键帧给对方挑（见 `layouts.md` 的"主题"）。
 - 台标和角标：`brand.logo` 填什么。出镜画面是不是 AI 生成的？是的话 `brand.label` 必须保留。
 - 真实素材：有没有指定要放的报道、报告、网页截图、产品 Logo、实拍或录屏视频？没有指定的，按 `research.md` 自己找。
 
 ### 1. 准备输入
 
 - 出镜片段：每句一个 1920×1080 的 mp4，放进 `public/clips/<id>.mp4`。
+  - 如果用户**没有**现成口播视频，只给了一张人物正脸/半身照：不用自己拍，按下面「2b. 只有一张人物图：配音 + 数字人」用 `script.json` 自动生成出镜片段（豆包 TTS + Vidu S3）。
 - 台词：每句有朗读文本 `say`（汉字写法）和字幕文本 `sub`。
 - 事实文件：从 `templates/facts_template.md` 复制。已有的事实和来源先写进去，缺的在第 4 步查。
 - 可选：实拍或 AI 图（`public/broll/`）、照片（`public/photos/`）、音乐（`public/music/`）、新图标（`public/icons/`）。
@@ -48,7 +53,31 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 <skill>/scripts/new_project.sh <工程目录>          # 加 --demo 会生成 4 段假出镜、示例分镜、版式图鉴和画法演示（含演示道具和照片），用来冒烟测试
 ```
 
-然后写 `timeline.json`。转写每段出镜视频，定出 `tin`/`tout`，剪掉首尾静音；中间的口误写进 `cuts`。改 `project.json` 的 `brand`、`music` 和 `theme`（7 套主力画风、旧主题和选法见 `layouts.md` 的"主题"）。
+然后写 `timeline.json`。转写每段出镜视频，定出 `tin`/`tout`，剪掉首尾静音；中间的口误写进 `cuts`。改 `project.json` 的 `brand`、`music` 和 `theme`（8 套主力画风、旧主题和选法见 `layouts.md` 的"主题"）。
+
+### 2b. 只有一张人物图：配音 + 数字人（没有现成口播视频时）
+
+在工程根目录（`public/clips/` 已建好）里：
+
+1. 写 `script.json`：`lines` 按顺序列 `{id, text, gap}`；`text` 是字幕文本，也是 `S.k` 找关键词的文本；数字读法不同时加 `say`。完整格式见 `references/avatar-voice.md`。
+2. 逐句配音，并拿到字时刻：
+
+```bash
+python3 <skill>/scripts/temp_voice.py script.json          # → voice/<id>.wav + voice/timeline.json（豆包 TTS 3.0；可 "tts":"edge"）
+```
+
+3. 用人物图逐句生成数字人（先 `--dry-run` 看每句时长和表演动作，不调用接口）：
+
+```bash
+python3 <skill>/scripts/gen_host.py . --image assets/host/portrait.png --dry-run
+python3 <skill>/scripts/gen_host.py . --image assets/host/portrait.png
+# → public/clips/<id>.mp4（1920×1080 / 24fps / 带配音）+ 自动写好 timeline.json（含 chars 精确字时刻）
+```
+
+4. 之后照常写 `scenes.py`、跑 `story_core.py`、渲染和混音（`mix_audio.py` 会从 `public/clips/<id>.mp4` 取配音）。数字人已经逐句对齐台词，不需要再单独转写或剪 `tin`/`tout`。
+5. 形象图、配音或参数没变时重跑 `gen_host.py` 会直接复用 `host_gen/vidu-s3/<id>/` 缓存，不重复扣费；只重封装已有视频用 `--offline`。密钥、缓存、失败处理、`build_timeline.py` 与限制见 `references/avatar-voice.md`。
+
+> 改了 `script.json` 的文案或停顿后：重跑 `temp_voice.py` → 直接重跑 `gen_host.py`（没变的句子自动复用缓存，变了的句子才重新生成，不会重做全部）→ `timeline.json` 和 `public/clips/` 自动更新。`--offline` 只在全部句子都没变、只想重新封装已有视频时用。
 
 ### 3. 规划场景和画法（先写表，再写代码）
 
@@ -66,6 +95,8 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 
 按场景表的"需要的资料"一列逐条查，方法见 `research.md`。背景照片和道具也在这一步备齐：照片用 `scripts/commons_photo.py`；道具先按 `treatment.md` 第 4 节从 20 种画风里选一种写进 `project.json` 的 `prop_look`，再用该画风的后缀和小样（作为参考图）调 `generate_image` 生成透明 PNG，用 `scripts/prop_prep.py` 缩图裁边后放进 `public/props/<选题>/`，先拼一张图检查画风是否统一。每条结果写进事实文件，带编号、原文、来源链接和日期。照片用 `scripts/commons_photo.py`，网页截图和原文坐标用 `scripts/web_shot.mjs --boxes`，Logo 用 `scripts/commons_logo.py`。
 
+要实拍视频时用 `scripts/footage.py`（`search` → `get` → `sheet` → `scenes` → `clip`，输出 1920×1080/24fps 到 `public/broll/`）；要抠人叠加用 `extract` + `scripts/matte.py` 输出 `public/cut/<名>/`，分镜用 `add_cut()`；要插原声用 `wave` 挑入出点，写进 `script.json` 的 `bite`，`temp_voice.py` 后跑 `make_bites.py`。完整命令、许可和坑见 `references/footage.md`。第三条视频只做评论性引用，每条在事实文件/CREDITS 写清频道、标题、链接、时间点。
+
 查完回改场景表：找不到逐字原文的，不用 `docpage`；凑不齐同口径数据的，不用 `paper`；拍不到当时版本的页面，不用 `webshot`。台词里的数字和事实文件不一致时，先改台词，再生成或重剪出镜片段。
 
 ### 5. 写分镜
@@ -73,7 +104,7 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 从 `templates/scenes_example.py` 复制写法。每个场景都要：
 
 - 元素入场对齐关键词：`S.k('关键词', -0.15)`。
-- 当前项亮起，其余压暗（`focus` / `hl` / `lit`）。镜头跟到当前项（`sc.cam` / `look`）。
+- 当前项亮起，其余压暗（`focus` / `hl` / `lit`）。镜头跟到当前项（`sc.cam` / `look`）。实拍人物抠像用 `add_cut(sc, t, '名字', x=, y=, w=)` 叠在无字深色底上。
 - 用 `KF.append((标签, 时刻))` 登记至少 1 张审片帧。
 
 运行 `python3 story_core.py timeline.json scenes.py`，确认 `gaps/overlaps []`。
@@ -129,7 +160,9 @@ python3 <skill>/scripts/audit.py video.mp4 72        # 视频帧和静帧逐帧�
 ## 使用边界
 
 - 这是风格复刻工具。成片保留 `brand.label` 的"AI 生成 · 非本人"标注，不要去掉。
+- 用 `gen_host.py` 从一张人物图生成数字人口播时，同样保留 AI 标注；不要用真实创作者的肖像或声音生成后公开发布，也不要当成本人作品发布。
 - `brand.logo` 默认为空。填用户自己的台标；不要填"小Lin说"或其他真实创作者的台标后公开发布。
 - 不要用真实创作者的肖像或声音生成出镜画面后公开发布。
+- 用 `footage.py` 下载的第三方视频只做评论、解读性质的引用；每条在事实文件/CREDITS 写清频道、标题、链接、起止时间。平台明令禁止转载/搬运或版权图片社的原始素材不要用。原片画面/原声不得伪装成自己拍摄。
 - 不要把成片当成本人作品发布，也不要用来误导观众。
 - 上屏的数据、原文和政策条文，都要能追溯到来源。

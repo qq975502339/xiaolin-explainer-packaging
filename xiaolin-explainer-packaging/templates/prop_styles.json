@@ -42,7 +42,7 @@
      "topics": "具体商品、价格拆解、开箱、成本",
      "note": "phrase the subject as a physical object: 'a handmade painted wooden figurine of ...', 'a detailed scale model of ...'",
      "suffix": "Studio product photograph of a real physical object: true materials such as painted wood, ceramic, metal and paper, soft top light, crisp focus, natural colors, cleanly cut out."},
-    {"id": "watercolor", "zh": "水彩铅笔", "shadow": "paper", "dark": true, "light": true, "themes": ["desk", "press"],
+    {"id": "watercolor", "zh": "水彩铅笔", "shadow": "paper", "dark": true, "light": true, "themes": ["desk", "press", "ghibli"],
      "topics": "旅行、地理、自然、农产品产地",
      "suffix": "Loose watercolor illustration over a light pencil underdrawing: soft wet washes, pigment blooms and granulation, gentle natural palette, hand-painted feel, soft irregular painted edges."},
     {"id": "engraving", "zh": "老报纸版画", "shadow": "paper", "dark": true, "light": true, "themes": ["press", "editorial"],

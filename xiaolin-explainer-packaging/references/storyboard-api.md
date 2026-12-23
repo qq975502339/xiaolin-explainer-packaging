@@ -38,6 +38,8 @@ src/data/shots.json（Remotion 输入）  sfx.json（音效事件）  keyframes.
 | `dur` | 片段时长。`clip` 可以省略，由 `tout − tin − cuts` 算出；给了 `dur` 没给 `tout` 时反过来算 `tout` |
 | `say` | 朗读文本（汉字写法，例如"十五块"）。关键词计时用它 |
 | `sub` | 字幕文本（可以写"15块"），默认等于 `say` |
+| `chars` | 可选：TTS 逐字时间 `[[字, 相对本句起点的秒], ...]`。`build_timeline.py` 会用配音时间线自动写入；`S.k()` 优先用它，比按字数插值准 |
+| `gain` | 可选：这段的额外增益（线性，默认 1.0）。原声剪口 `bite_*` 把 dB 折算成 gain 写在这里；TTS 句子不写 |
 | `gain` | 这段人声的额外增益，默认 1.0 |
 
 `tin`/`tout` 的定法：先转写每段出镜视频，找到第一个字的开始和最后一个字的结束，前后各留约 0.1 秒。
@@ -54,11 +56,33 @@ src/data/shots.json（Remotion 输入）  sfx.json（音效事件）  keyframes.
 ```
 
 - `brand.logo` 右上台标，`brand.label` 左上 AI 标注（出镜画面是 AI 生成时必须保留；用真人实拍素材时可以为空），`brand.endToon` 片尾卡的透明 PNG（可选）。
-- `theme`：7 套主力画风 `"finance"`（默认）、`"press"`、`"terminal"`、`"banknote"`、`"casefile"`、`"chalk"`、`"pixelgame"`；旧主题 `"blueprint"`、`"desk"`、`"editorial"`、`"finance_classic"`、`"press_classic"`、`"terminal_classic"`（旧名 `tech`、`plain` 仍可用），也可以写对象覆盖局部，见 `layouts.md` 的"主题"。`en_labels`：`false` 时删掉全部英文副标。
+- `theme`：8 套主力画风 `"finance"`（默认）、`"press"`、`"terminal"`、`"banknote"`、`"casefile"`、`"chalk"`、`"pixelgame"`、`"ghibli"`；旧主题 `"blueprint"`、`"desk"`、`"editorial"`、`"finance_classic"`、`"press_classic"`、`"terminal_classic"`（旧名 `tech`、`plain` 仍可用），也可以写对象覆盖局部，见 `layouts.md` 的"主题"。`en_labels`：`false` 时删掉全部英文副标。
 - `prop_look`：本期道具的画风 id（20 种之一，目录在 `templates/prop_styles.json`，选法见 `treatment.md` 第 4 节），决定道具的阴影方式。不写时用主题默认画风。
 - `music`：每段音乐的起止时刻、从源文件第几秒开始（`off`）、说话时的增益（`clip`）和卡片或停顿时的增益（`card`）、淡入淡出（`fi` `fo`）。音乐不够长时自动循环并交叉淡化。
 - 时刻写法：秒数，或 `"片段id"`（片段开始），或 `"片段id.end"`（片段结束），后面可以加 `+0.3` 或 `-0.15`。
 - `sting`：片名重击音。脚本找到音频里最强的起音点，把它对齐到 `at`。
+
+### 从文案自动生成时间线（配音 + 数字人）
+
+只有一张人物图和逐句文案、没有现成口播视频时：
+
+```bash
+python3 <skill>/scripts/temp_voice.py script.json
+python3 <skill>/scripts/gen_host.py . --image assets/host/portrait.png   # 自动写 public/clips/<id>.mp4 + timeline.json
+# 之后照常：python3 story_core.py timeline.json scenes.py
+```
+
+`timeline.json` 里每句是 `kind:'clip'`，带 `chars` 精确字时刻。原声剪口（`script.json` 的 `bite` + `scripts/make_bites.py`）也会生成 `kind:'clip'` 的 `bite_*` 片段，按原声混音，默认全屏放原片；要只出声音不出画面，用 `show(sc, G('bite_xxx').t0, G('bite_xxx').t1, aroll='hide')` 盖住它。完整说明（密钥、缓存、`--dry-run`、`--offline`、`build_timeline.py`）见 `references/avatar-voice.md`，原声/视频/抠像见 `references/footage.md`。
+
+### 抠像叠加 `add_cut(sc, t, cut, x, y, w=None, **kw)`
+
+用 `scripts/footage.py extract` 抽帧、`scripts/matte.py` 输出到 `public/cut/<名>/` 后，在分镜里直接叠透明人物序列（见 `references/footage.md`）：
+
+```python
+b = add_cut(sc, t, 'jensen', x=1320, y=640, w=760, out=t + 2.0)   # 读取 public/cut/jensen/box.json
+```
+
+`x/y` 是抠像中心（默认 1920×1080 场景坐标，中心 960,540）；`w` 是目标宽度，不写用原尺寸；`pre` 从序列第几秒开始、`loop` 循环、`shadow=False` 去掉投影、`fx` 追加 CSS filter；其余参数同 `sc.add`。`b` 是 `box.json`（可用 `b['h']` 做布局）。它只适合深色/纯色无字底，别压在新闻小字或另一个人的脸上。
 
 ## 分镜脚本（scenes.py）
 
@@ -70,7 +94,7 @@ src/data/shots.json（Remotion 输入）  sfx.json（音效事件）  keyframes.
 - `S.k('关键词', off=0)`：这个词被说出的绝对时刻，加上偏移。
 - `S.at(0.5)`：片段内按比例取时刻（0 到 1）。
 
-关键词计时的原理：去掉标点后，按关键词在 `say` 里的字符位置，在 `[t0 + 0.10, t1 − 0.16]` 之间线性插值。误差没有精确测量。v6 审片时，入场提前 0.15–0.3 秒看起来能对上；语速不均的长句误差会更大。所以：
+关键词计时的原理：如果这句带 `chars`（配音+数字人闭环生成的时间线会带），`S.k()` 直接取该字在 TTS 里的真实开始时刻；没有 `chars` 时，去掉标点后按关键词在 `say` 里的字符位置，在 `[t0 + 0.10, t1 − 0.16]` 之间线性插值。所以：
 
 - 元素入场用 `S.k(词, -0.15)` 到 `-0.3`，略早于词出现。
 - 关键词必须是 `say` 里原样出现的字符串，找不到会报 `KeyError`。同一个词出现两次时，取第一次，要用更长的词组区分。

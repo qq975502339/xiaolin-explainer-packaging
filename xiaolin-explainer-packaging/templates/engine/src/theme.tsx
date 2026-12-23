@@ -1,5 +1,5 @@
 // Visual themes. Select in project.json:
-//   "theme": "finance" | "press" | "terminal" | "banknote" | "casefile" | "chalk" | "pixelgame"  (styles7/, the active set)
+//   "theme": "finance" | "press" | "terminal" | "banknote" | "casefile" | "chalk" | "pixelgame" | "ghibli"  (styles7/, the active set)
 //   legacy: "blueprint" | "desk" | "editorial" | "finance_classic" | "press_classic" | "terminal_classic"
 //   or  "theme": {"name": "press", "plates": [...], "titlePlate": "plates/x.jpg", ...any token below}
 // Each theme = photographic plates (public/plates) + paper/material textures (public/tex) + tokens that
@@ -119,7 +119,7 @@ const ALIAS: any = {tech: 'blueprint', 'tech-flat': 'blueprint', plain: 'editori
 // the plate-photo versions of finance / press / terminal from v1.2 stay available as *_classic
 const CLASSIC: any = {finance_classic: 'finance', press_classic: 'press', terminal_classic: 'terminal'};
 // Topic-neutral plates per style: the style's own world (cut-paper layers, newspaper collage, the CRT, security paper,
-// the cork board, the blackboard, the pixel level). No props, symbols or data; episodes add their own on top.
+// the cork board, the blackboard, the pixel level, the watercolor dusk). No props, symbols or data; episodes add their own on top.
 const S7P = (k: string) => `styles7/${k}.jpg`;
 const PLATES7: any = {
   finance: {plates: [S7P('fin7_dark_a'), S7P('fin7_dark_b')], titlePlate: S7P('fin7_title'), endPlate: S7P('fin7_title'), paperPlate: 'plates/fin_paper.jpg'},
@@ -130,6 +130,7 @@ const PLATES7: any = {
   casefile: {plates: [S7P('case7_dark_a'), S7P('case7_dark_b')], titlePlate: S7P('case7_title'), endPlate: S7P('case7_title'), paperPlate: S7P('case7_paper')},
   chalk: {plates: [S7P('chalk7_dark_a'), S7P('chalk7_dark_b')], titlePlate: S7P('chalk7_title'), endPlate: S7P('chalk7_title'), paperPlate: S7P('chalk7_paper')},
   pixelgame: {plates: [S7P('pix7_dark_a'), S7P('pix7_dark_b')], titlePlate: S7P('pix7_title'), endPlate: S7P('pix7_title'), paperPlate: S7P('pix7_paper')},
+  ghibli: {plates: [S7P('ghibli7_dark_a'), S7P('ghibli7_dark_b')], titlePlate: S7P('ghibli7_title'), endPlate: S7P('ghibli7_title'), paperPlate: S7P('ghibli7_paper')},
 };
 const RAW: any = (D as any).theme ?? 'finance';
 const NAME0: string = typeof RAW === 'string' ? RAW : RAW.name ?? 'finance';
@@ -142,7 +143,7 @@ const BASE = S7 ? S7.preset(PRESETS[STYLE7_BASE[NAME]], tx) : PRESETS[KEY];
 const PAL = {teal: '#2f7f7a', steel: '#3b5b8c', coral: '#c8574d', lime: '#d9e47e', slate: '#252c3b', cream: '#f2e6b8', gray: '#9aa4b4'};
 // prop_look: the drawing style of this episode's props (references/treatment.md section 4); project.json "prop_look" overrides the theme default
 const LOOK0: Record<string, string> = {finance: 'sticker25d', press: 'engraving', blueprint: 'lineart_white', terminal: 'pixel16', desk: 'product_photo', editorial: 'flat_editorial',
-  banknote: 'engraving', casefile: 'product_photo', chalk: 'chalk', pixelgame: 'pixel16'};
+  banknote: 'engraving', casefile: 'product_photo', chalk: 'chalk', pixelgame: 'pixel16', ghibli: 'watercolor'};
 const P7 = S7 && (D as any).style_plates !== false ? PLATES7[NAME] : null;
 export const TH: any = {...BASE, ...(P7 ?? {}), ...OPTS, name: KEY, title: KEY, end: KEY, style: NAME, s7: !!S7, s7bd: !!S7 && !P7,
   propLook: (D as any).prop_look ?? OPTS.propLook ?? BASE.propLook ?? LOOK0[KEY] ?? 'sticker25d',

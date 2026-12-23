@@ -9,8 +9,9 @@ SKILL="$(cd "$(dirname "$0")/.." && pwd)"; P=${1:?usage: new_project.sh <project
 command -v node >/dev/null || { echo "node >= 18 required (download a node tarball and put its bin/ on PATH)"; exit 1; }
 command -v ffmpeg >/dev/null || { echo "ffmpeg required"; exit 1; }
 mkdir -p "$P"; cp -R "$SKILL/templates/engine/." "$P/"
-mkdir -p "$P/public/clips" "$P/public/broll" "$P/public/footage" "$P/public/photos" "$P/public/music" "$P/stills"
+mkdir -p "$P/public/clips" "$P/public/broll" "$P/public/footage" "$P/public/photos" "$P/public/music" "$P/public/cut" "$P/stills" "$P/voice" "$P/assets/host" "$P/footage" "$P/frames"
 [ -f "$P/project.json" ] || cp "$SKILL/templates/project.example.json" "$P/project.json"
+[ -f "$SKILL/.env.example" ] && [ ! -f "$P/.env.example" ] && cp "$SKILL/.env.example" "$P/.env.example"
 YS="$P/public/fonts/YouShe.ttf"
 if [ ! -f "$YS" ]; then
   for c in "${YOUSHE_TTF:-}" "$HOME"/Library/Fonts/*YouShe* "$HOME"/Library/Fonts/*优设标题黑* /Library/Fonts/*YouShe* \

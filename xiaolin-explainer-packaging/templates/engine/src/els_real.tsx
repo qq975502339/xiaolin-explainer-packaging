@@ -112,4 +112,16 @@ const Logo: React.FC<any> = ({e}) => {
   );
 };
 
-export const REAL_ELS: any = {webshot: WebShot, logo: Logo};
+// cut: transparent PNG sequence from scripts/matte.py (public/cut/<name>/0001.png… + box.json).
+// add_cut() in story_core.py fills e.src (folder with trailing slash), e.w/e.h (crop size), e.frames, e.fps.
+// e.pre: start this many seconds into the sequence; e.loop: repeat; e.fx: extra CSS filter; e.shadow=false: no drop shadow.
+const Cut: React.FC<any> = ({e, t}) => {
+  const fps = e.fps || 24, frames = Math.max(1, e.frames || 1);
+  const local = (t - (e.t ?? 0) + (e.pre ?? 0)) * fps;
+  const raw = Math.floor(local);
+  const idx = e.loop ? ((raw % frames) + frames) % frames + 1 : Math.max(1, Math.min(frames, raw + 1));
+  const filter = e.fx || (e.shadow === false ? undefined : 'drop-shadow(0 28px 42px rgba(0,0,0,.45))');
+  return <Img src={img(`${e.src}${String(idx).padStart(4, '0')}.png`)} style={{width: e.w, height: e.h, display: 'block', filter}} draggable={false} />;
+};
+
+export const REAL_ELS: any = {webshot: WebShot, logo: Logo, cut: Cut};

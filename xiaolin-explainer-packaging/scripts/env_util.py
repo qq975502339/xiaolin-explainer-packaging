@@ -1,0 +1,57 @@
+# -*- coding: utf-8 -*-
+"""读取 .env（KEY=VALUE，一行一个）。环境变量里已有的值优先，不会被 .env 覆盖。
+
+查找顺序：当前工程目录的 .env → skill 根目录的 .env。
+  from env_util import load_env
+  load_env()
+"""
+import os
+from pathlib import Path
+
+SKILL_ROOT = Path(__file__).resolve().parent.parent
+ROOT = SKILL_ROOT
+
+
+def parse_env(path):
+    values = {}
+    if not path.exists():
+        return values
+    for raw in path.read_text(encoding='utf-8-sig').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#') or '=' not in line:
+            continue
+        if line.startswith('export '):
+            line = line[7:].strip()
+        key, value = line.split('=', 1)
+        key, value = key.strip(), value.strip()
+        if not key:
+            continue
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ('"', "'"):
+            value = value[1:-1]
+        else:
+            value = value.split(' #', 1)[0].rstrip()
+        values[key] = value
+    return values
+
+
+def env_paths():
+    seen = []
+    for p in (Path.cwd() / '.env', SKILL_ROOT / '.env'):
+        if p not in seen:
+            seen.append(p)
+    return seen
+
+
+def load_env(path=None):
+    """把 .env 里的变量放进 os.environ（已存在的同名环境变量优先）。返回读到的字典。"""
+    values = {}
+    for p in ([Path(path)] if path else env_paths()):
+        for key, value in parse_env(p).items():
+            values.setdefault(key, value)
+            os.environ.setdefault(key, value)
+    return values
+
+
+def external_env():
+    """第三方子进程不需要本项目的服务密钥。"""
+    return {k: v for k, v in os.environ.items() if not k.upper().endswith('_API_KEY')}

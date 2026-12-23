@@ -79,7 +79,7 @@ sc = Scene('g_line', t0, photo_bg('photos/coffee/beans.jpg', dim=0.5, blur=2))
 {"theme": "press", "prop_look": "ink_wash"}
 ```
 
-`prop_look` 决定道具怎么落在页面上（阴影方式见下表）。不写时用主题默认：finance `sticker25d`、press `engraving`、terminal `pixel16`、banknote `engraving`、casefile `product_photo`、chalk `lineart_white`、pixelgame `pixel16`；旧主题 blueprint `lineart_white`、desk `product_photo`、editorial `flat_editorial`。单个道具可以用 `look='...'` 覆盖，但同一期最好只用一种。
+`prop_look` 决定道具怎么落在页面上（阴影方式见下表）。不写时用主题默认：finance `sticker25d`、press `engraving`、terminal `pixel16`、banknote `engraving`、casefile `product_photo`、chalk `lineart_white`、pixelgame `pixel16`、ghibli `watercolor`；旧主题 blueprint `lineart_white`、desk `product_photo`、editorial `flat_editorial`。单个道具可以用 `look='...'` 覆盖，但同一期最好只用一种。
 
 | # | id | 画风 | 适合主题 | 页面 | 阴影 | 适合选题 |
 |---|---|---|---|---|---|---|
@@ -94,7 +94,7 @@ sc = Scene('g_line', t0, photo_bg('photos/coffee/beans.jpg', dim=0.5, blur=2))
 | 9 | `mono_line` | 单线加色块 | 杂志、桌面、蓝图 | 只用浅底 | none | 设计、观念、心理、极简话题 |
 | 10 | `comic_pop` | 波普漫画 | 杂志、报刊 | 深底、浅底 | paper | 娱乐、争议事件、反转、八卦 |
 | 11 | `product_photo` | 实物棚拍 | 桌面 | 深底、浅底 | soft | 具体商品、价格拆解、开箱、成本 |
-| 12 | `watercolor` | 水彩铅笔 | 桌面、报刊 | 深底、浅底 | paper | 旅行、地理、自然、农产品产地 |
+| 12 | `watercolor` | 水彩铅笔 | 桌面、报刊、吉卜力水彩 | 深底、浅底 | paper | 旅行、地理、自然、农产品产地 |
 | 13 | `engraving` | 老报纸版画 | 报刊、杂志 | 深底、浅底 | paper | 历史、金融史、老新闻、人物传记 |
 | 14 | `woodcut` | 木刻版画 | 报刊、杂志 | 深底、浅底 | paper | 劳工、工业史、强烈的社会议题 |
 | 15 | `ink_wash` | 水墨 | 报刊、桌面 | 深底、浅底 | paper | 中国历史、传统文化、茶、酒、瓷器 |

@@ -70,9 +70,13 @@ node <skill>/scripts/web_shot.mjs "<url>" public/shots/<名字>.png --w 1440 --h
 
 **视频**（实拍、录屏、产品演示）：
 
-- 可以用：Wikimedia Commons 的视频（`filetype:video`，许可同照片的规则）；美国联邦政府机构（NASA 等）的公有领域视频；用户自己的录屏和实拍；明确写了可以转载的官方素材。放进 `public/broll/`，用 `broll` 背景或画中画。
-- 不能用：YouTube、X、B 站等平台上别人的视频，包括产品官方的演示视频，除非页面写明了许可。
-- 找不到可以用的视频时，用 `webshot` 加 `sy` 滚动关键帧，做出"翻阅真实页面"的录屏感，并在交付说明里写明没有放视频的原因。
+- 工具：`scripts/footage.py` 负责找片、下片、联系表、切点、裁 1920×1080/24fps、24fps 抽帧、看原声波形；`matte*.py` 逐帧抠人；`make_bites.py` 原声剪口。用法和许可注意见 `footage.md`。
+- 优先来源：官方频道/官方发布会、大媒体纪录片、自己录屏/实拍、Wikimedia Commons 视频（`filetype:video`，许可同照片规则）、美国联邦政府机构（NASA 等）公有领域视频。放进 `public/broll/`（`footage.py clip` 裁好）或 `public/clips/`（原声片段）。
+- 第三方视频只做**评论、解读性质的引用**（画面 + 短原声），每条在事实文件/CREDITS 写清频道、标题、链接、起止时间；平台明令禁止转载/搬运、或新闻社/版权图片社的原始素材不要用。下载后先在事实文件登记，不要把整段长片直接当背景放。
+- 新闻社/图库照片（Getty、AP、Reuters、视觉中国）仍不能直接用；网页截图里出现时用 `web_shot.mjs --blur` 模糊。
+- 找不到合适视频时，用 `webshot` 加 `sy` 滚动关键帧，做出"翻阅真实页面"的录屏感，并在交付说明里写明没有放视频的原因。
+- 原声剪口：先 `footage.py wave` 看 50ms 响度和数字静音，选干净的入点/出点；写进 `script.json` 的 `bite`，`temp_voice.py` → `make_bites.py` → `gen_host.py`/`build_timeline.py`。选原声要有理由：有冲击力、能当证据；听不清就用字幕转述或 TTS。
+- 人物抠像：只对需要叠在图形上的几秒实拍做 `footage.py extract` + `matte.py`，输出 `public/cut/<名>/`，分镜用 `add_cut()`。不要把人抠图压在新闻小字、字幕或另一个人的脸上。
 
 **Logo**（`scripts/commons_logo.py`，从 Wikimedia Commons 取，SVG 由 Commons 渲染成 PNG，许可写进 `CREDITS.txt`）：
 

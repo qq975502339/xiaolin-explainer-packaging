@@ -8,3 +8,14 @@ YouShe.ttf
 /demo/
 *.mp4
 *.wav
+footage/
+frames/
+host_gen/
+voice/
+# local preview renders / share artifacts
+previews/
+.trae-html-share-packages/
+# secrets
+.env
+.env.*
+!.env.example

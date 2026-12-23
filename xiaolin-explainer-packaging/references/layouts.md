@@ -301,7 +301,8 @@ sc.fx(T.t0 + 0.75, 'shake', a=16, d=0.32)
 |---|---|---|
 | `dark` | 深色几何底（默认） | `v` 色块布局 0–3；`particles=True` 金色 ¥ 粒子（`seed`）；`shapes=False` 去掉色块；`photo` 换成虚化压暗的照片底（`blur` 默认 10，`bright` 默认 0.35）；`base` 底色 |
 | `paper` | 白纸整屏 | `base` 底色 |
-| `broll` | 实拍或 AI 图整屏 | `img` 或 `video`（相对 public/），`dim` 压暗，`sat`，`bright`，`bw` 黑白，`pre` 视频起点秒；推拉：`s0`→`s1`、`x0`→`x1`、`y0`→`y1`，在 `t1` 秒内完成 |
+| `broll` | 实拍或 AI 图整屏 | `img` 或 `video`（相对 public/；实拍先用 `footage.py clip` 裁成 1920×1080/24fps 放 `public/broll/`），`dim` 压暗，`sat`，`bright`，`bw` 黑白，`pre` 视频起点秒；推拉：`s0`→`s1`、`x0`→`x1`、`y0`→`y1`，在 `t1` 秒内完成 |
+| `add_cut()` | 逐帧抠像透明序列（`matte.py` 产物） | 配合 `Scene.add` 用的辅助函数：`add_cut(sc, t, 'jensen', x=1320, y=640, w=760, out=...)`，自动读 `public/cut/<名>/box.json` 的尺寸和帧率；参数同 `sc.add`，`pre`/`loop`/`shadow=False`/`fx` 见 `storyboard-api.md` |
 | `title` | 片名和章节卡（胶片条、手绘涂鸦） | 无 |
 | `end` | 片尾 | 无 |
 | `none` | 透明 | 无 |
@@ -312,7 +313,7 @@ sc.fx(T.t0 + 0.75, 'shake', a=16, d=0.32)
 
 主题是**整套画风**：底图、材质、字体、配色、动效、片名卡和片尾卡一起换。它不绑定选题，同一套主题可以讲 AI、城市、医疗或任何题材；选题相关的东西（照片、道具、图表内容）每期按 `treatment.md` 另做。分镜代码不用改，`project.json` 里换一个词就能整片换风格。
 
-#### 7 套主力风格（v1.6，推荐）
+#### 8 套主力风格（v1.7，推荐）
 
 | 主题 | 画风 | 材质和底图 | 字体 | 动效 | 适合的叙事气质 |
 |---|---|---|---|---|---|
@@ -323,6 +324,7 @@ sc.fx(T.t0 + 0.75, 'shake', a=16, d=0.32)
 | `casefile` · 档案证据墙 | 软木板上的卷宗和照片 | 真实软木，马尼拉纸卡，图钉，红线，台灯光 | 宋体标题、黑体正文、手写红笔批注 | 卡片钉上、红线牵出、红笔圈注 | 调查、揭秘、事件复盘、谁在背后 |
 | `chalk` · 黑板粉笔 | 教室黑板和练习纸 | 深绿石板，木框和粉笔槽，擦痕；浅色页是横线练习纸 | 马善政手写体，正文黑体 | 粉笔逐笔写出，下划线描出 | 讲原理、算账、教学、科普入门 |
 | `pixelgame` · 像素关卡 | 8-bit 横版闯关 | 草地天空关卡（片名）、城堡砖墙（深色页）、像素边框的米色纸（浅色页） | Fusion Pixel 像素体 | 逐格跳帧、像素位移、通关下划线 | 游戏、互联网、年轻向、"闯关"式叙事 |
+| `ghibli` · 吉卜力水彩 | 暖调手绘水彩和纸面 | 暮色天空与层叠山丘（深色页）、暖阳片名、淡彩水彩纸（浅色页） | 思源宋体粗，正文思源黑体 | 笔触洇开、下划线晕染 | 人文、自然、成长、科普故事、温柔叙事 |
 
 选法：先按叙事气质选，再看题材。同一个选题换主题会讲出不同的味道，比如"AI 会抢走谁的工作"，用 `terminal` 像技术解剖，用 `casefile` 像调查报道，用 `chalk` 像课堂讲解。拿不准时用演示工程把 2–3 套候选各渲一组关键帧给对方挑：
 
@@ -342,11 +344,11 @@ python3 story_core.py timeline_cross.json scenes_cross.py && node render.mjs sti
 
 #### 结构和覆盖
 
-- 7 套主力风格的代码在 `src/styles7/<id>.tsx`，每个文件自带主题 token、片名卡、片尾卡和材质部件；底图和纹理在 `public/styles7/`（`<id>7_dark_a/b`、`<id>7_title`、`<id>7_paper`，以及 `newsprint.jpg`、`security.jpg`、`cork.jpg`、`slate.jpg`、`paper_dark.jpg` 纹理）。旧主题的底图在 `public/plates/`，纹理在 `public/tex/`。全部是为这个技能生成的图像，不含任何选题内容。
+- 8 套主力风格的代码在 `src/styles7/<id>.tsx`，每个文件自带主题 token、片名卡、片尾卡和材质部件；底图和纹理在 `public/styles7/`（`<id>7_dark_a/b`、`<id>7_title`、`<id>7_paper`，以及 `newsprint.jpg`、`security.jpg`、`cork.jpg`、`slate.jpg`、`paper_dark.jpg` 纹理）。旧主题的底图在 `public/plates/`，纹理在 `public/tex/`。全部是为这个技能生成的图像，不含任何选题内容。
 - 每套主题有 `dark`（`v` 在 `plates` 里轮换）、`title`、`end`、`paper` 四种背景。单个场景可以用 `bg.plate='plates/xxx.jpg'` 换底图，`bg.plate=False` 不用底图，`bg.type='broll'` 压选题照片（见 `treatment.md`）。项目专属的底图要和主题材质一致，否则会跳戏。
 - `titlecard` 的 `l1`、`l2`、`l2b`（强调色）、`q` 通用，`s1`、`s2` 是字号上限，`x`、`y`、`w`、`align='left'` 控制位置；长标题自动缩字号。`y1`、`y2`、`spy`、`sp1x` 只对 `finance_classic` 有效。
 - 局部覆盖：`"theme": {"name": "chalk", "acc": "#f2d36b"}`。对象里写的字段会覆盖预设里的同名字段，字段表见 `src/theme.tsx`。`pal` 是图标砖块用的强调色。
-- 每套主题有默认道具画风（`prop_look`）：`finance` `sticker25d`、`press` `engraving`、`terminal` `pixel16`、`banknote` `engraving`、`casefile` `product_photo`、`chalk` `lineart_white`、`pixelgame` `pixel16`。可以在 `project.json` 里改，见 `treatment.md` 第 4 节。
+- 每套主题有默认道具画风（`prop_look`）：`finance` `sticker25d`、`press` `engraving`、`terminal` `pixel16`、`banknote` `engraving`、`casefile` `product_photo`、`chalk` `lineart_white`、`pixelgame` `pixel16`、`ghibli` `watercolor`。可以在 `project.json` 里改，见 `treatment.md` 第 4 节。
 - 自制新主题：先用图像生成做一张风格板（同一套材质下的片名、深色页、卡片、数字、浅色页 5 个画面），对方认可后再做底图。底图四角或四边放材质物件、中心留空，**不放任何选题物件、文字和 Logo**，材质要具体（纸、木、石板、屏幕玻璃），光照统一，1920×1080 以上；每套至少 `dark` 两张，`title`、`paper` 各一张。代码照 `src/styles7/` 里任意一个文件的结构写，在 `src/styles7/index.ts` 注册。
 - `"en_labels": false`（默认）删掉所有英文副标，包括片名 `en`、卡片 `en` 和片尾英文行。
 

@@ -19,6 +19,11 @@ CFG = {}
 
 # ------------------------------------------------------------ timing helpers
 _PUNCT = r"[，。？！：；、\s“”]"
+_PUNCT_CHARS = set("，。？！：；、,.?!:;…—“”\"'（）() \t\n")
+
+
+def strip_punct(s):
+    return ''.join(ch for ch in s if ch not in _PUNCT_CHARS)
 
 
 def kw_time(say, word, t_a, t_b, default=None):
@@ -86,9 +91,27 @@ class G:
     def __init__(self, sid):
         self.s = SEG[sid]; self.id = sid; self.t0 = self.s['start']; self.d = self.s['dur']
         self.t1 = round(self.t0 + self.d, 4); self.say = self.s.get('say', '')
+        self.chars = self.s.get('chars')
+
+    def _char_time(self, w):
+        """Priority: TTS per-character timestamps (chars) relative to clip start."""
+        if not self.chars or not self.say:
+            return None
+        plain = strip_punct(self.say); word = strip_punct(w)
+        if not word:
+            return None
+        i = plain.find(word)
+        if i < 0:
+            return None
+        seq = [(ch, float(t)) for ch, t in self.chars if ch not in _PUNCT_CHARS]
+        if len(seq) != len(plain):
+            return None
+        return seq[i][1]
 
     def k(self, w, off=0.0):
-        return round(self.t0 + kw_time(self.say, w, 0.10, self.d - 0.16) + off, 3)
+        exact = self._char_time(w)
+        t = exact if exact is not None else kw_time(self.say, w, 0.10, self.d - 0.16)
+        return round(self.t0 + t + off, 3)
 
     def at(self, frac):
         return round(self.t0 + 0.10 + (self.d - 0.26) * frac, 3)
@@ -257,6 +280,24 @@ def add_doc(sc, t, paras, x, y, marks, w=2300, size=60, **kw):
         x0 = min(f[1] for f in frs); x1 = max(f[2] for f in frs); cy = sum(f[3] for f in frs) / len(frs)
         M[mi] = (L + (x0 + x1) / 2, T + cy, L + x0, L + x1)
     return {'m': M, 'lines': [T + c for c in centers], 'top': T, 'left': L}
+
+
+def add_cut(sc, t, cut, x=960, y=540, w=None, **kw):
+    """Add a matted PNG sequence from scripts/matte.py (public/cut/<cut>/0001.png… + box.json).
+    x,y = centre of the cropped cut-out in the scene; w = target width in px (default native box.json width * s).
+    kw is passed to sc.add ('out', 'pre' seconds into sequence, 'loop', 's', 'fx', 'shadow', 'z', 'anim'...).
+    Returns box.json dict ({'w','h','frames','fps',...}) for camera moves / sizing."""
+    import json as _j, os as _o
+    folder = _o.path.join('public', 'cut', str(cut).strip('/'))
+    if not _o.path.isdir(folder):
+        raise FileNotFoundError(f'add_cut: 找不到 {folder}（先跑 footage.py extract + matte.py）')
+    b = _j.load(open(_o.path.join(folder, 'box.json'), encoding='utf-8'))
+    s = kw.pop('s', 1.0)
+    if w is not None:
+        s = w / max(1, b['w'])
+    sc.add('cut', t, x=x, y=y, src=f'cut/{str(cut).strip("/")}/', w=round(b['w'] * s), h=round(b['h'] * s),
+           frames=int(b.get('frames', 1)), fps=b.get('fps', 24), s=s, **kw)
+    return b
 
 
 def look(sc, t, cx, cy, s=1.18, d=0.8, xmin=None, xmax=None):
