@@ -23,6 +23,32 @@ def read_json(path):
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
 
+def file_stamp(path):
+    stat = path.stat()
+    return [stat.st_size, stat.st_mtime_ns]
+
+
+def bite_request(project, item):
+    src = (project / item['src_file']).resolve()
+    return {'src': str(src), 'source_stamp': file_stamp(src), 'in': item['in'],
+            'part_dur': item['part_dur'], 'clip_dur': item['clip_dur']}
+
+
+def bite_current(project, item):
+    cache = project / 'voice' / 'bite_cache' / (item['id'] + '.json')
+    clip = project / 'public' / 'clips' / (item['id'] + '.mp4')
+    try:
+        return read_json(cache) == {'request': bite_request(project, item), 'clip_stamp': file_stamp(clip)}
+    except (OSError, ValueError):
+        return False
+
+
+def check_bites(project, tail):
+    for item in plan_items(project, tail):
+        if item['kind'] == 'bite' and not bite_current(project, item):
+            raise SystemExit(f"{item['id']}：原声缺失、过期或没有剪口记录，请先运行 make_bites.py 并保持 --tail {tail} 一致")
+
+
 def plan_items(project, tail=0.4):
     """按绝对时间顺序返回全部片段（句子 + 原声），每项含 clip_dur（含句后停顿）；不检查 mp4 是否存在。"""
     tail = max(0.0, float(tail))
@@ -121,6 +147,7 @@ def write_timeline(project, tail=0.4, out=None):
     out = Path(out) if out else project / 'timeline.json'
     if not out.is_absolute():
         out = project / out
+    check_bites(project, tail)
     entries = timeline_entries(project, tail)
     missing = []
     for e in entries:

@@ -3,7 +3,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {back, clamp, eout, prog, rnd} from './lib';
-import {TH} from './theme';
+import {TH, tx} from './theme';
 
 const P = () => TH.pal;
 const KEYC: Record<string, [string, string]> = {
@@ -224,6 +224,14 @@ export const TechGlyph: React.FC<{name: string; s: number; c?: string; w?: numbe
 
 // 3D tile with a glyph: used by `icon` when src starts with "tech:" (e.g. src='tech:term', c='teal')
 export const TechTile: React.FC<{name: string; s?: number; c?: string; dark?: boolean}> = ({name, s = 200, c = 'teal', dark}) => {
+  if (TH.style === 'ghibli') {
+    const paint = dark ? '#355451' : P()[c] ?? P().teal;
+    const ink = dark || ['teal', 'steel', 'slate'].includes(c) ? '#fff7df' : '#29493f';
+    return <div style={{width: s, height: s, display: 'grid', placeItems: 'center',
+      ...tx(paint), borderRadius: '19% 24% 18% 22%', boxShadow: 'inset 0 0 0 2px #60432226, 0 5px 8px #36291626'}}>
+      <TechGlyph name={name} s={s * .59} c={ink} w={5.5} />
+    </div>;
+  }
   const [hi, lo] = KEYC[c] ?? KEYC.teal;
   const top = dark ? 'linear-gradient(160deg,#2b3344,#1f2532)' : `linear-gradient(160deg, ${hi}, ${lo})`;
   return (

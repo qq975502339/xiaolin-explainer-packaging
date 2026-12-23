@@ -291,11 +291,12 @@ def add_cut(sc, t, cut, x=960, y=540, w=None, **kw):
     folder = _o.path.join('public', 'cut', str(cut).strip('/'))
     if not _o.path.isdir(folder):
         raise FileNotFoundError(f'add_cut: 找不到 {folder}（先跑 footage.py extract + matte.py）')
-    b = _j.load(open(_o.path.join(folder, 'box.json'), encoding='utf-8'))
+    with open(_o.path.join(folder, 'box.json'), encoding='utf-8') as box:
+        b = _j.load(box)
     s = kw.pop('s', 1.0)
     if w is not None:
         s = w / max(1, b['w'])
-    sc.add('cut', t, x=x, y=y, src=f'cut/{str(cut).strip("/")}/', w=round(b['w'] * s), h=round(b['h'] * s),
+    sc.add('cut', t, x=x, y=y, src=f'cut/{str(cut).strip("/")}/', w=b['w'], h=b['h'],
            frames=int(b.get('frames', 1)), fps=b.get('fps', 24), s=s, **kw)
     return b
 

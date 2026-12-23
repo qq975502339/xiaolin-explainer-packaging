@@ -34,18 +34,15 @@ def parse_env(path):
     return values
 
 
-def env_paths():
-    seen = []
-    for p in (Path.cwd() / '.env', SKILL_ROOT / '.env'):
-        if p not in seen:
-            seen.append(p)
-    return seen
+def env_paths(project_dir=None):
+    project = Path.cwd() if project_dir is None else Path(project_dir).resolve()
+    return (project / '.env',) if project == SKILL_ROOT else (project / '.env', SKILL_ROOT / '.env')
 
 
-def load_env(path=None):
+def load_env(path=None, *, project_dir=None):
     """把 .env 里的变量放进 os.environ（已存在的同名环境变量优先）。返回读到的字典。"""
     values = {}
-    for p in ([Path(path)] if path else env_paths()):
+    for p in ([Path(path)] if path else env_paths(project_dir)):
         for key, value in parse_env(p).items():
             values.setdefault(key, value)
             os.environ.setdefault(key, value)

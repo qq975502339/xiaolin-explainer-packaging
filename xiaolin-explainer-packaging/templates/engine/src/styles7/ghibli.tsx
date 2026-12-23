@@ -28,7 +28,7 @@ export const preset = (base: any, tx: (c: string, t?: string, size?: string) => 
     f: {title: SERIF, card: SERIF, num: SERIF, body: SANS, doc: SERIF, tok: SERIF},
     num: {color: '#fcf7ea', ext: false, glow: false, font: SERIF, weight: 700, ls: 1, scale: 1, kc: '#f7e7c2', cc: '#f6e6c6', phosphor: undefined},
     card: {
-      r: 22, torn: false, tape: false, pin: false, frame: false, ruled: false, flat: true, tilt: 0.6, icon: 'flat', glow: undefined,
+      r: 22, torn: false, tape: false, pin: false, frame: false, ruled: false, flat: true, tilt: 0.6, icon: 'watercolor', glow: undefined,
       base: {...fiber('#fbf6e7'), border: '2px solid rgba(47,79,74,.16)', boxShadow: 'inset 0 1px 0 rgba(255,255,250,.72)'},
       lit: {
         background: 'linear-gradient(155deg,#4a8177 0%,#31625b 58%,#29524d 100%)',
@@ -53,7 +53,7 @@ export const preset = (base: any, tx: (c: string, t?: string, size?: string) => 
       border: '2px solid rgba(233,189,114,.55)', shadow: '0 24px 55px rgba(18,40,48,.35)', torn: false, ticks: false, phosphor: false,
       strip: 'rgba(18,40,48,.26)', cell: undefined, rules: undefined, title: '#fcf7ea', tok: C.cream, op: 'rgba(247,231,194,.8)',
       hiBg: {background: 'linear-gradient(160deg,#f3d9a4,#e9bd72)'}, hiInk: C.ink, hiRing: undefined,
-      lab: '#f3ead4', foot: 'rgba(251,246,231,.82)', arrow: 'rgba(251,246,231,.7)', icon: 'flat',
+      lab: '#f3ead4', foot: 'rgba(251,246,231,.82)', arrow: 'rgba(251,246,231,.7)', icon: 'watercolor',
     },
     // Complete window vocabulary: no partial inherited ledger preset.
     ui: {

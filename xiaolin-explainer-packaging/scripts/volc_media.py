@@ -13,8 +13,6 @@ import wave
 from http.client import HTTPException
 from urllib.error import HTTPError
 
-import env_util
-
 SAMPLE_RATE = 24000
 TTS_URL = 'https://voice.cn-beijing.volces.com/api/v3/text-to-speech'
 TTS_RESOURCE = 'doubao-seed-tts-3.0'
@@ -23,11 +21,6 @@ DEFAULT_SPEAKER = 'multi_female_tuanzi_v3_uranus_bigtts'
 
 def key_for(name):
     key = os.environ.get(name, '').strip()
-    if not key:
-        for p in env_util.env_paths():
-            key = env_util.parse_env(p).get(name, '').strip()
-            if key:
-                break
     if not key:
         raise RuntimeError(f'请在项目根目录或 skill 根目录的 .env 配置 {name}')
     if not re.fullmatch(r'[!-~]+', key):

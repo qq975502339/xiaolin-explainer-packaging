@@ -47,8 +47,6 @@ import host_motion
 import vidu_avatar as vidu
 from env_util import load_env
 
-load_env()
-
 IMAGE_MIMES = ('image/jpeg', 'image/png', 'image/webp')
 AUDIO_MIMES = ('audio/mpeg', 'audio/wav', 'audio/flac')
 VIDEO_EXT = re.compile(r'\.(mp4|mov|webm|m4v)(\?|#|$)', re.I)
@@ -258,6 +256,7 @@ def main():
     if args.offline and args.redo:
         ap.error('--offline 和 --redo 不能同时用')
     project = args.project.resolve()
+    load_env(project_dir=project)
     image = args.image.resolve()
     if not image.exists():
         raise SystemExit(f'找不到人物图片：{image}')
@@ -265,6 +264,8 @@ def main():
     if resolution not in vidu.RESOLUTIONS:
         ap.error(f'Vidu 分辨率可选 {"/".join(vidu.RESOLUTIONS)}')
     prompt = args.prompt
+    if not args.no_timeline and not args.dry_run:
+        build_timeline.check_bites(project, args.tail)
     plan = build_timeline.plan_lines(project, args.tail)
     only = {x.strip() for x in args.only.split(',') if x.strip()} if args.only else None
     if only:

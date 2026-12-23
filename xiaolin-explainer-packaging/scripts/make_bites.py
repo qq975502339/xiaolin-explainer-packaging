@@ -18,7 +18,7 @@ script.json 写法（在对应句子后面插原声；part = [源文件, 入点�
 import argparse
 import json
 import subprocess
-import sys
+import tempfile
 from pathlib import Path
 
 import build_timeline
@@ -35,13 +35,14 @@ def probe(path):
     return types, dur
 
 
-def run_bite(project, it, tail, redo=False):
+def run_bite(project, it, redo=False):
     eid = it['id']
     src = Path(it['src_file'])
     if not src.is_absolute():
         src = project / src
     if not src.exists():
         raise SystemExit(f'{eid}：找不到原声源文件 {src}（先用 footage.py get 下载并写进 script.json 的 bite.parts）')
+    src = src.resolve()
     types, sdur = probe(src)
     if 'video' not in types:
         raise SystemExit(f'{eid}：{src.name} 没有视频轨；原声剪口需要带画面的视频源')
@@ -54,28 +55,32 @@ def run_bite(project, it, tail, redo=False):
         raise SystemExit(f'{eid}：bite 区间 {pin:.2f}–{pin + pdur:.2f}s 超出 {src.name} 时长 {sdur:.2f}s（先用 footage.py wave 核对出点）')
     out = project / 'public' / 'clips' / f'{eid}.mp4'
     out.parent.mkdir(parents=True, exist_ok=True)
-    if out.exists() and not redo and out.stat().st_mtime >= src.stat().st_mtime:
-        # 时长可能因 tail/停顿变了，读一下已有文件时长，一致就复用
-        try:
-            _, odur = probe(out)
-            if abs(odur - it['clip_dur']) < 0.02:
-                print(f'  {eid}：已存在且时长一致，复用 {out.relative_to(project)}')
-                return out
-        except Exception:
-            pass
-    tmp = out.with_name(out.stem + '.tmp.mp4')
     clip_dur = it['clip_dur']
+    request = build_timeline.bite_request(project, it)
+    cache = project / 'voice' / 'bite_cache' / f'{eid}.json'
+    if not redo and build_timeline.bite_current(project, it):
+        print(f'  {eid}：源文件、入点和时长未变，复用 {out.relative_to(project)}')
+        return out
     pad = max(2.0, clip_dur + 1.0)
     vf = (f'[0:v]fps=24,scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,setsar=1,'
           f'tpad=stop_mode=clone:stop_duration={pad:.2f},setpts=PTS-STARTPTS[v]')
     af = '[0:a]aresample=48000,aformat=channel_layouts=stereo,apad,asetpts=PTS-STARTPTS[a]'
-    subprocess.run([
-        'ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{pdur:.3f}', '-i', str(src),
-        '-filter_complex', vf + ';' + af, '-map', '[v]', '-map', '[a]',
-        '-t', f'{clip_dur:.4f}', '-r', '24', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
-        '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', str(tmp),
-    ], check=True)
-    tmp.replace(out)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f'.{eid}-', dir=out.parent) as work:
+        tmp = Path(work) / out.name
+        subprocess.run([
+            'ffmpeg', '-v', 'error', '-y', '-ss', f'{pin:.3f}', '-t', f'{pdur:.3f}', '-i', str(src),
+            '-filter_complex', vf + ';' + af, '-map', '[v]', '-map', '[a]',
+            '-t', f'{clip_dur:.4f}', '-r', '24', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18',
+            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', str(tmp),
+        ], check=True)
+        out_types, out_dur = probe(tmp)
+        if not {'video', 'audio'} <= out_types or abs(out_dur - clip_dur) > 1 / 24 + .001:
+            raise SystemExit(f'{eid}：剪口缺少音视频轨或时长异常，实际 {out_dur:.3f}s，预期 {clip_dur:.3f}s')
+        draft = Path(work) / cache.name
+        draft.write_text(json.dumps({'request': request, 'clip_stamp': build_timeline.file_stamp(tmp)}, ensure_ascii=False), 'utf-8')
+        tmp.replace(out)
+        draft.replace(cache)
     print(f'  {eid}：{src.name} {pin:.2f}s 起 {pdur:.2f}s（片段 {clip_dur:.2f}s）→ {out.relative_to(project)}')
     return out
 
@@ -99,7 +104,7 @@ def main():
         if unknown:
             ap.error(f'--only 里有不存在的原声片段：{", ".join(sorted(unknown))}')
     print(f'工程：{project}  原声片段 {len(bites)} 段')
-    done = [run_bite(project, it, args.tail, args.redo) for it in bites if not only or it['id'] in only]
+    done = [run_bite(project, it, args.redo) for it in bites if not only or it['id'] in only]
     print(f'写好 {len(done)} 段原声视频 → {project / "public" / "clips"}')
     print('下一步：跑 gen_host.py 生成配音数字人（会自动写 timeline.json，含这些原声段）；如果不用 gen_host.py，就跑 build_timeline.py')
 

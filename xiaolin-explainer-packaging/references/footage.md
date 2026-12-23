@@ -18,6 +18,7 @@ python3 <skill>/scripts/footage.py get <id或url> -o nvda_gtc
 - 需要 yt-dlp：优先环境变量/`.env` 的 `YTDLP_BIN`，其次桌面 `yt-dlp/yt-dlp.exe`，最后 PATH。
 - yt-dlp 过 90 天容易被 YouTube 403，先更新；`get` 需要登录/cookies 时在桌面 yt-dlp 目录的 `yt-dlp.conf` 配好（脚本会自动读同目录配置）。
 - `--section` 下载的片段偶尔音轨有解码错误，原声一定用 `wave` 检查；坏了就 `--audio` 单独下音频。
+- 搜索或下载失败时命令返回非零退出码。下载成功时打印 yt-dlp 返回的最终文件路径，后续步骤使用这个路径。
 
 看片：
 
@@ -68,7 +69,8 @@ python3 <skill>/scripts/footage.py extract clips.json          # 只抽部分：
 ```bash
 python3 <skill>/scripts/matte.py frames/jensen public/cut/jensen --w 1920
 # 逐帧去背：public/cut/jensen/0001.png… + box.json（自动裁到人物包围盒，记录 w/h/frames/fps）
-# 可选：--from 12 --to 160 只抠一段；--m birefnet-portrait 换模型；第一次用模型会自动下载到 ~/.rembg
+# 可选：--from 12 --to 160 只抠一段；--m birefnet-portrait 换模型
+# 本机缺该模型时，先用 rembg 的 new_session 下载，matte.py 会提示对应命令。
 
 python3 <skill>/scripts/matte_clean.py public/cut/jensen --cut-left 0.16 --cut-right 0.2
 # 可选：修边缘、去掉手/话筒/角标等蹭进来的部分（先只跑一小段看）
@@ -88,7 +90,7 @@ show(sc, G('s03').k('黄仁勋', -0.15), G('s03').t1 - 0.2, aroll='hide')
 ```
 
 - `public/cut/<名>/` 里是 PNG 序列；`add_cut` 自动读 `box.json`，返回 `{'w','h','frames','fps','x','y'...}`。
-- 原始序列保持完整宽度时，`x/y` 用场景坐标（默认 1920×1080 中心 960,540）；放大/缩小用 `w`。
+- `x/y` 是场景坐标（默认 1920×1080 中心 960,540）。`w` 指定输出宽度，省略时可用 `s` 指定相对原尺寸的倍率。
 - 抠像画面只在深色/纯色无字底上干净；边上有杂边就跑 `matte_clean.py` / `matte_despill.py`。
 - 单张静态抠图（不是逐帧）用 `cut_img.py <图> <输出.png> [最长边]`，输出放 `public/props/`，分镜用 `prop(..., noShadow=True)` 或 `photo`。
 

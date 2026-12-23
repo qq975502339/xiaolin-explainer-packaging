@@ -9,7 +9,7 @@
 | `VOLC_SPEECH_API_KEY` | 豆包语音合成 3.0（TTS） |
 | `VIDU_API_KEY` | Vidu S3 云端离线数字人 |
 
-密钥只在本机 `.env` 中，不要提交。成片必须保留 `project.json` 的 `brand.label`「AI生成 · 实验作品 · 非本人」标注。
+`temp_voice.py` 从 `script.json` 所在目录读取工程 `.env`，`gen_host.py` 从传入的工程目录读取。查找顺序是进程环境变量、工程 `.env`、skill 根目录 `.env`。密钥只保存在本机。成片必须保留 `project.json` 的 `brand.label`「AI生成 · 实验作品 · 非本人」标注。
 
 ## 文件流
 
@@ -113,6 +113,8 @@ python3 <skill>/scripts/gen_host.py <工程> --image <工程>/assets/host/portra
   ```
 
 - 正常分镜照 `layouts.md` 写；`S.k('黄金')` 会优先使用 `chars` 里的精确字时刻（TTS 原生字时刻），找不到或没有 `chars` 时退回原来的按字数线性插值。例：`KF.append(('黄金', G('s01').k('黄金', -0.15)))`。
+
+含原声时，每次重跑 temp_voice.py 后都运行 make_bites.py，未变化的剪口会复用。缺失或过期的剪口会阻止生成时间线。各步骤的 --tail 必须一致。
 
 只改了字幕/停顿等文案后要重来：`temp_voice.py` → `gen_host.py`（或 `--offline` 只重封装；配音/形象变了的句子去掉 `--offline` 重新生成）→ `build_timeline.py`（`gen_host.py` 已自动调用，也可手动：`python3 <skill>/scripts/build_timeline.py <工程> [--tail 0.4]`）。
 

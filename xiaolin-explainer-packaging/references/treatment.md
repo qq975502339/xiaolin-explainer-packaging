@@ -79,6 +79,8 @@ sc = Scene('g_line', t0, photo_bg('photos/coffee/beans.jpg', dim=0.5, blur=2))
 {"theme": "press", "prop_look": "ink_wash"}
 ```
 
+`ghibli` 自动把内置的 25 个 icons/*.png 映射到 icons/ghibli/ 下的水彩图标，tech: 图标和图标墙使用纸纹色块。其他主题、自定义图标、照片和 Logo 保持原样。
+
 `prop_look` 决定道具怎么落在页面上（阴影方式见下表）。不写时用主题默认：finance `sticker25d`、press `engraving`、terminal `pixel16`、banknote `engraving`、casefile `product_photo`、chalk `lineart_white`、pixelgame `pixel16`、ghibli `watercolor`；旧主题 blueprint `lineart_white`、desk `product_photo`、editorial `flat_editorial`。单个道具可以用 `look='...'` 覆盖，但同一期最好只用一种。
 
 | # | id | 画风 | 适合主题 | 页面 | 阴影 | 适合选题 |

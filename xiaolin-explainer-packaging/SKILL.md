@@ -26,7 +26,7 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 - 字体：模板带 8 个 SIL OFL 字体，许可证见 `templates/engine/public/fonts/LICENSES.txt`。优设标题黑（`YouShe.ttf`）可能不在包里。`new_project.sh` 会在 `$YOUSHE_TTF` 和常见字体目录里找；找不到时，提示用户从 https://www.uisdc.com/uisdc-first-free-font 下载，存为 `public/fonts/YouShe.ttf`。缺这个字体时，标题和字幕回退到思源黑体最粗字重（900），没有斜切，风格会明显变弱。
 - Remotion 许可：个人、3 人以内的公司和非营利组织可以免费使用，包括商用。4 人以上的公司要买公司授权（https://www.remotion.pro/license）。
 - 配音和数字人（可选，按需配置）：工程根目录或 skill 根目录的 `.env` 里写 `VOLC_SPEECH_API_KEY`（豆包语音合成 3.0）和 `VIDU_API_KEY`（Vidu S3 数字人），模板见 `.env.example`。只用已有口播视频时不需要这两个密钥；edge-tts 也不需要密钥。
-- 素材工具（可选）：`footage.py search/get` 需要 `yt-dlp`（优先 `YTDLP_BIN`，其次桌面 `yt-dlp/yt-dlp.exe`，最后 PATH）；`wave` 需要 numpy；`matte*.py` 需要 onnxruntime + Pillow（首次自动下载 ~/.rembg 的 isnet 模型），`matte_clean.py` / `matte_despill.py` 需要 opencv-python。其他命令只要 ffmpeg/ffprobe。
+- 素材工具（可选）：`footage.py search/get` 需要 `yt-dlp`（优先 `YTDLP_BIN`，其次桌面 `yt-dlp/yt-dlp.exe`，最后 PATH）；`wave` 需要 numpy；`matte*.py` 需要 onnxruntime + Pillow（缺少模型时先按 matte.py 提示用 rembg 下载 isnet 模型到 ~/.rembg），`matte_clean.py` / `matte_despill.py` 需要 opencv-python。其他命令只要 ffmpeg/ffprobe。
 
 ## 工作流
 

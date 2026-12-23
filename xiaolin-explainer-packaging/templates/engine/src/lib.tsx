@@ -14,7 +14,16 @@ export const fmt = (v: number, dec = 0, sep = false) => {
   if (sep) {const [a, b] = s.split('.'); s = a.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (b ? '.' + b : '');}
   return s;
 };
-export const img = (p: string) => staticFile(p);
+import shots from './data/shots.json';
+import watercolorNames from './ghibli-icons.json';
+
+const theme = (shots as any).theme;
+const watercolor = (typeof theme === 'string' ? theme : theme?.name) === 'ghibli';
+const builtins = new Set(watercolorNames.map(name => 'icons/' + name + '.png'));
+export const img = (p: string) => {
+  const key = watercolor && typeof p === 'string' ? p.replace(/^\/?(?:\.\/)?/, '') : '';
+  return staticFile(builtins.has(key) ? key.replace('icons/', 'icons/ghibli/') : p);
+};
 
 export const F: any = {
   ys: "'YS','NSC',sans-serif",

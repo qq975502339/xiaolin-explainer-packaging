@@ -42,12 +42,11 @@ from env_util import load_env
 import voice_timing
 import volc_media
 
-load_env()
-
 if len(sys.argv) < 2:
     sys.exit(__doc__)
 SP = Path(sys.argv[1]).resolve()
 D = SP.parent
+load_env(project_dir=D)
 script_bytes = SP.read_bytes()
 S = json.loads(script_bytes.decode('utf-8-sig'))
 REDO, ASR = '--redo' in sys.argv, '--asr' in sys.argv

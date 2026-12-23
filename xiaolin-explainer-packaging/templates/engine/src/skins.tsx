@@ -54,6 +54,7 @@ export const iconFx = (kind: string | undefined, lit: number): any => {
     case 'print': return {filter: `grayscale(1) contrast(1.4) brightness(${(0.92 + 0.12 * lit).toFixed(2)})`, mixBlendMode: 'multiply'};
     case 'ink': return lit > 0.5 ? {filter: 'grayscale(1) contrast(1.3) brightness(.7)', mixBlendMode: 'multiply'} : {filter: 'grayscale(1) invert(1) brightness(1.4)', mixBlendMode: 'screen'};
     case 'phosphor': return lit > 0.5 ? {filter: 'grayscale(1) contrast(1.6) brightness(.35)', mixBlendMode: 'multiply'} : {filter: 'grayscale(1) sepia(1) saturate(6) hue-rotate(70deg) brightness(1.15) drop-shadow(0 0 10px rgba(51,255,136,.55))'};
+    case 'watercolor': return {filter: 'drop-shadow(0 4px 5px rgba(66,54,34,.17))'};
     case 'flat': return {filter: 'drop-shadow(0 8px 10px rgba(0,0,0,.12))'};
     case 'sticker': return {filter: 'drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(0 8px 10px rgba(0,0,0,.28))'};
     default: return null;

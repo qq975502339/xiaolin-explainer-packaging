@@ -30,6 +30,7 @@ clips.json（抽帧，默认 24fps、1920×1080）：
 import json
 import os
 import shutil
+import tempfile
 import subprocess
 import sys
 from pathlib import Path
@@ -57,6 +58,13 @@ def run(cmd, **kw):
     return subprocess.run(cmd, **kw)
 
 
+def analyze(command):
+    result = subprocess.run(command, capture_output=True, text=True, errors='replace')
+    if result.returncode:
+        sys.exit(f'FFmpeg 分析失败：{result.stderr.strip()[-800:]}')
+    return result.stderr
+
+
 def ffdur(f):
     return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(f)]))
 
@@ -73,7 +81,8 @@ def opt(name, default=None, cast=str):
 cmd = sys.argv[1] if len(sys.argv) > 1 else ''
 if cmd == 'search':
     q, n = sys.argv[2], opt('-n', 8, int)
-    run([ytdlp(), '--flat-playlist', '--no-warnings', '--print', '%(id)s | %(duration_string)s | %(channel)s | %(title)s', f'ytsearch{n}:{q}'])
+    result = run([ytdlp(), '--flat-playlist', '--encoding', 'utf-8', '--no-warnings', '--print', '%(id)s | %(duration_string)s | %(channel)s | %(title)s', f'ytsearch{n}:{q}'])
+    sys.exit(result.returncode)
 elif cmd == 'get':
     vid = sys.argv[2]
     url = vid if vid.startswith('http') else f'https://www.youtube.com/watch?v={vid}'
@@ -84,34 +93,53 @@ elif cmd == 'get':
     if len(out.parts) == 1:
         out = Path('footage') / out
     out.parent.mkdir(parents=True, exist_ok=True)
-    fmt = 'bestaudio[ext=m4a]/bestaudio' if '--audio' in sys.argv else 'bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]'
+    fmt = ('bestaudio[ext=m4a]/bestaudio' if '--audio' in sys.argv
+           else 'bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=?1080]')
     # 桌面端 yt-dlp.conf 里可能写了 --merge-output-format mkv：这里显式改回 mp4
-    c = [ytdlp(), '-f', fmt, '--merge-output-format', 'mp4', '-o', str(out.with_suffix('.%(ext)s')), '--no-warnings']
+    c = [ytdlp(), '-f', fmt, '--merge-output-format', 'mp4', '-o', str(out.with_suffix('.%(ext)s')),
+         '--no-playlist', '--no-warnings', '--no-simulate', '--encoding', 'utf-8', '--print', 'after_move:filepath']
     if opt('--section'):
         c += ['--download-sections', '*' + opt('--section')]
-    run(c + [url])
-    done = out if out.exists() else next(iter(out.parent.glob(out.stem + '.*')), out)
+    result = run(c + [url], stdout=subprocess.PIPE, encoding='utf-8')
+    if result.returncode:
+        sys.exit(result.returncode)
+    reported = result.stdout.splitlines()
+    done = Path(reported[-1]) if reported else out
+    if not reported or not done.is_file() or not done.stat().st_size:
+        sys.exit(f'下载未生成可用文件：{out}')
     print('下载 →', done)
 elif cmd == 'sheet':
     f = Path(sys.argv[2])
     a, b = opt('--from', 0.0, float), opt('--to', None, float)
-    d = (b or ffdur(f)) - a
+    d = (b if b is not None else ffdur(f)) - a
     step = opt('--step', max(1.0, round(d / 48, 1)), float)
+    if a < 0 or d <= 0 or step <= 0:
+        sys.exit('联系表区间和步长必须大于零')
     n = int(d / step) + 1
     cols = 8
     rows = (n + cols - 1) // cols
     Path('footage/sheets').mkdir(parents=True, exist_ok=True)
     out = Path('footage/sheets') / f'{f.stem}_{int(a)}.jpg'
-    run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', str(f), '-vf',
-         f"fps=1/{step},scale=320:-2,drawtext=text='%{{pts\\:hms}}':x=4:y=4:fontsize=18:fontcolor=yellow:box=1:boxcolor=black@0.6,tile={cols}x{rows}",
-         '-frames:v', '1', str(out)], stderr=subprocess.DEVNULL)
+    with tempfile.TemporaryDirectory(dir=out.parent) as work:
+        tmp = Path(work) / out.name
+        analyze(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', str(f), '-vf',
+                 f"fps=1/{step},scale=320:-2,drawtext=text='%{{pts\\:hms}}':x=4:y=4:fontsize=18:fontcolor=yellow:box=1:boxcolor=black@0.6,tile={cols}x{rows}",
+                 '-frames:v', '1', str(tmp)])
+        if not tmp.is_file() or not tmp.stat().st_size:
+            sys.exit('未生成联系表，请检查时间范围和视频轨')
+        tmp.replace(out)
     print(out, f'（图上的时间码 + {a:g} 秒 = 实际时间）')
 elif cmd == 'scenes':
     f = sys.argv[2]
     a, b, th = opt('--from', 0.0, float), opt('--to', None, float), opt('--th', .3, float)
-    c = ['ffmpeg', '-hide_banner', '-ss', str(a)] + (['-t', str(b - a)] if b else []) + ['-i', f, '-vf', f"scale=320:-2,select='gt(scene,{th})',showinfo", '-an', '-f', 'null', '-']
-    err = subprocess.run(c, capture_output=True, text=True, errors='replace').stderr
+    if a < 0 or (b is not None and b <= a):
+        sys.exit('镜头分析时间范围无效')
+    c = ['ffmpeg', '-hide_banner', '-ss', str(a)] + (['-t', str(b - a)] if b is not None else []) + ['-i', f, '-vf', f"scale=320:-2,select='eq(n,0)+gt(scene,{th})',showinfo", '-an', '-f', 'null', '-']
+    err = analyze(c)
     ts = [a + float(x.split('pts_time:')[1].split()[0]) for x in err.splitlines() if 'pts_time:' in x]
+    if not ts:
+        sys.exit('未读到视频帧，请检查时间范围和视频轨')
+    ts = ts[1:]  # 首帧用于确认解码成功，本身不是切点
     print('切点：', ' '.join(f'{t:.2f}' for t in ts) or '（这段里没有切点，是一整个镜头）')
 elif cmd == 'clip':
     src, a, d, out = Path(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]), Path(sys.argv[5])
