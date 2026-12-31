@@ -6,15 +6,26 @@ import json, os, sys
 from PIL import Image, ImageDraw, ImageFont
 
 d = sys.argv[1]
-kf = json.load(open(sys.argv[2] if len(sys.argv) > 2 else 'keyframes.json'))
+with open(sys.argv[2] if len(sys.argv) > 2 else 'keyframes.json', encoding='utf-8-sig') as fp:
+    kf = json.load(fp)
 per = int(sys.argv[3]) if len(sys.argv) > 3 else 6
 font = None
-for fp in ['/System/Library/Fonts/STHeiti Medium.ttc', '/System/Library/Fonts/PingFang.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', 'public/fonts/NotoSC.ttf']:
+for fp in ['/System/Library/Fonts/STHeiti Medium.ttc', '/System/Library/Fonts/PingFang.ttc',
+           '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc',
+           'C:/Windows/Fonts/msyh.ttc', 'C:/Windows/Fonts/simhei.ttf', 'public/fonts/NotoSC.ttf']:
     try: font = ImageFont.truetype(fp, 30); break
     except Exception: pass
 font = font or ImageFont.load_default()
 TW, TH, LB = 960, 540, 44
-items = [(n, f) for n, f in kf if os.path.exists(f'{d}/f_{f:05d}.png')]
+missing = [(n, f, f'{d}/f_{f:05d}.png') for n, f in kf if not os.path.exists(f'{d}/f_{f:05d}.png')]
+if missing:
+    for n, f, p in missing:
+        print(f'ERROR missing keyframe still: {n} (frame {f}) -> {p}', file=sys.stderr)
+    sys.exit(1)
+items = [(n, f) for n, f in kf]
+if not items:
+    print('ERROR keyframes list is empty', file=sys.stderr)
+    sys.exit(1)
 for si in range(0, len(items), per):
     chunk = items[si:si + per]
     rows = (len(chunk) + 1) // 2

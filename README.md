@@ -161,7 +161,7 @@ python3 <skill>/scripts/make_bites.py .                                        #
 
 - Node 18 或更高版本、ffmpeg、python3（带 numpy 和 Pillow）。
 - `npm install` 和第一次渲染要联网。第一次渲染时，Remotion 会下载 Chrome。
-- 只在 macOS（Apple Silicon）上测试过。其他系统默认用软件渲染 `swangle`，可以用环境变量 `REMOTION_GL` 改。
+- macOS 和 Windows 默认使用硬件加速 `angle`（Linux 默认 `swangle`），可用环境变量 `REMOTION_GL` 覆盖。
 - 要用内置配音 + 数字人时，再把 `VOLC_SPEECH_API_KEY`、`VIDU_API_KEY` 写进工程根目录或 skill 根目录的 `.env`（模板见 `xiaolin-explainer-packaging/.env.example`）；只用已有口播视频不需要。
 - 素材工具的额外依赖都是可选的：`yt-dlp` 用于 `footage.py search/get`（优先 `YTDLP_BIN`，其次桌面 `yt-dlp/yt-dlp.exe`，最后 PATH）；`opencv-python` 用于 `matte_clean/despill`；`onnxruntime` + Pillow 用于 `matte.py`（首次会下载 isnet 模型到 `~/.rembg`）。
 
@@ -173,7 +173,7 @@ S=$PWD/xiaolin-explainer-packaging/xiaolin-explainer-packaging
 bash $S/scripts/new_project.sh demo --demo        # 复制引擎、生成 4 段假出镜、npm install
 cd demo
 python3 story_core.py timeline.json scenes.py     # 生成分镜数据，应输出 gaps/overlaps []
-python3 -c "import json;print(' '.join(str(f) for _,f in json.load(open('keyframes.json'))))" | xargs node render.mjs stills stills/k1
+python3 -c "import json;print(' '.join(str(f) for _,f in json.load(open('keyframes.json', encoding='utf-8-sig'))))" | xargs node render.mjs stills stills/k1
 python3 $S/scripts/sheet.py stills/k1 keyframes.json 6   # 关键帧审片拼图
 bash $S/scripts/render_chunks.sh video.mp4        # 整片
 python3 $S/scripts/mix_audio.py timeline.json mix_raw.wav
@@ -197,6 +197,7 @@ python3 story_core.py timeline_treat.json scenes_treat.py       # 换成画法�
 xiaolin-explainer-packaging/
 ├── SKILL.md                    工作流、审片清单、已知陷阱
 ├── references/
+│   ├── nohost.md               路径 B（16:9 无人出镜纯旁白）规范：原速短稿、导演表、check_nohost 预检、三帧审片与 motion_check
 │   ├── style-bible.md          图形语言、硬规则、色板、字体、转场、声音电平
 │   ├── treatment.md            每期按选题定制画法：设计表、照片背景、20 种道具画风、素材槽
 │   ├── layouts.md              每个版式的参数和示例
@@ -205,7 +206,7 @@ xiaolin-explainer-packaging/
 │   ├── footage.md              视频下载、抽帧、逐帧抠像、原声剪口：footage.py、matte*.py、make_bites、许可
 │   └── research.md             资料检索规范、网页截图和 Logo、图片和商标权利
 ├── .env.example                配音（豆包 TTS）和数字人（Vidu S3）密钥模板（另有可选 YTDLP_BIN）
-├── scripts/                    new_project、render_chunks、mix_audio、finalize、sheet、audit、commons_photo、commons_logo、web_shot、build_world、prop_prep、temp_voice、gen_host、build_timeline、make_bites、footage、matte、matte_clean、matte_despill、cut_img、vidu_avatar、host_motion、voice_timing、volc_media、env_util
+├── scripts/                    new_project、render_chunks、mix_audio、finalize、sheet、audit、check_nohost、motion_check、commons_photo、commons_logo、web_shot、build_world、prop_prep、temp_voice、gen_host、build_timeline、make_bites、footage、matte、matte_clean、matte_despill、cut_img、vidu_avatar、host_motion、voice_timing、volc_media、env_util
 └── templates/
     ├── engine/                 Remotion 工程（src/、src/styles7 八套画风、src/geo 地图数据、public/fonts、public/icons、public/styles7 和 public/plates 底图、public/tex 纹理）
     ├── scenes_example.py       覆盖 7 种主版式的示例分镜

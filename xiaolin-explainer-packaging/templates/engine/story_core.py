@@ -69,7 +69,8 @@ def sub_timeline(say, sub, t_a, t_b):
 
 # ------------------------------------------------------------ timeline
 def load_timeline(path):
-    segs = json.load(open(path))
+    with open(path, encoding='utf-8-sig') as fp:
+        segs = json.load(fp)
     t = 0.0
     for s in segs:
         s.setdefault('kind', 'clip')
@@ -202,7 +203,7 @@ def web_y(src, q, frac=0.42, w=1640, h=860):
     import json as _j, struct as _s
     with open('public/' + src, 'rb') as f:
         iw, ih = _s.unpack('>II', f.read(24)[16:24])
-    r = _j.load(open('public/' + src + '.boxes.json'))[q]
+    r = _j.load(open('public/' + src + '.boxes.json', encoding='utf-8-sig'))[q]
     k = w / iw
     yc = (min(b[1] for b in r) + max(b[1] + b[3] for b in r)) / 2
     return round(max(0, min(ih - h / k, yc - frac * h / k)))
@@ -222,7 +223,7 @@ def add_web(sc, t, src, x=960, y=520, w=1640, h=860, url='', sy=None, marks=(), 
     assert hd[:8] == b'\x89PNG\r\n\x1a\n', 'add_web expects a PNG: ' + p
     iw, ih = _s.unpack('>II', hd[16:24])
     bj = p + '.boxes.json'
-    B = _j.load(open(bj)) if _o.path.exists(bj) else {}
+    B = _j.load(open(bj, encoding='utf-8-sig')) if _o.path.exists(bj) else {}
     k = w / iw
     sy = [list(a) for a in (sy or [(t, 0)])]
 
@@ -404,9 +405,12 @@ def build():
     data = dict(total=TOTAL, vsegs=vsegs, subs=subs, blocks=blocks, scenes=SCENES, trans=trans, brand=CFG.get('brand', {}),
                 theme=CFG.get('theme', 'finance'), en_labels=CFG.get('en_labels', True), prop_look=CFG.get('prop_look'))
     os.makedirs(f'{ROOT}/src/data', exist_ok=True)
-    json.dump(data, open(f'{ROOT}/src/data/shots.json', 'w'), ensure_ascii=False)
-    json.dump(sorted(SFX), open(f'{ROOT}/sfx.json', 'w'))
-    json.dump([(n, int(round(t * FPS))) for n, t in KF], open(f'{ROOT}/keyframes.json', 'w'), ensure_ascii=False)
+    with open(f'{ROOT}/src/data/shots.json', 'w', encoding='utf-8') as fp:
+        json.dump(data, fp, ensure_ascii=False)
+    with open(f'{ROOT}/sfx.json', 'w', encoding='utf-8') as fp:
+        json.dump(sorted(SFX), fp)
+    with open(f'{ROOT}/keyframes.json', 'w', encoding='utf-8') as fp:
+        json.dump([(n, int(round(t * FPS))) for n, t in KF], fp, ensure_ascii=False)
     print('total', TOTAL, 'frames', int(round(TOTAL * FPS)), 'blocks', len(blocks), 'scenes', len(SCENES), 'sfx', len(SFX), 'subs', len(subs))
     gaps = [(round(blocks[i]['t1'], 3), round(blocks[i + 1]['t0'], 3)) for i in range(len(blocks) - 1) if abs(blocks[i]['t1'] - blocks[i + 1]['t0']) > 0.01]
     print('gaps/overlaps', gaps[:10])
@@ -418,7 +422,10 @@ if __name__ == '__main__':
     if len(sys.argv) < 3: sys.exit(__doc__)
     SEGS = load_timeline(sys.argv[1]); SEG = {s['id']: s for s in SEGS}
     TOTAL = round(sum(s['dur'] for s in SEGS), 4)
-    if os.path.exists(f'{ROOT}/project.json'): CFG.update(json.load(open(f'{ROOT}/project.json')))
+    if os.path.exists(f'{ROOT}/project.json'):
+        with open(f'{ROOT}/project.json', encoding='utf-8-sig') as fp:
+            CFG.update(json.load(fp))
     for f in sys.argv[2:]:
-        exec(open(f).read(), globals())
+        with open(f, encoding='utf-8-sig') as fp:
+            exec(fp.read(), globals())
     build()

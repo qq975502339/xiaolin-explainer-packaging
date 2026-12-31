@@ -23,7 +23,7 @@ export const preset = (base: any, tx: (c: string, t?: string, size?: string) => 
     crt: false, light: false, fg: 'none', glyph: '',
     ink: C.cream, ink2: 'rgba(47,91,84,.84)', acc: C.gold, accInk: C.ink,
     hot: C.teal, seq: [C.teal, '#d9876f', C.gold, C.leaf, '#6f9db0', '#9c86a8'],
-    lux: {...base?.lux, light: 0, dust: 0, warm: false, vig: 0, grain: 0, bright: 1, still: true},
+    lux: {...base?.lux, light: 0.16, dust: 0.45, warm: false, vig: 0, grain: 0.025, bright: 1, still: false},
     pal: {...base?.pal, teal: '#4f8a80', steel: '#6f9db0', coral: '#d9876f', lime: C.gold, slate: C.dusk, cream: C.paper, gray: '#a3b3ad'},
     f: {title: SERIF, card: SERIF, num: SERIF, body: SANS, doc: SERIF, tok: SERIF},
     num: {color: '#fcf7ea', ext: false, glow: false, font: SERIF, weight: 700, ls: 1, scale: 1, kc: '#f7e7c2', cc: '#f6e6c6', phosphor: undefined},

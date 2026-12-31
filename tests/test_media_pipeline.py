@@ -34,7 +34,7 @@ class MediaPipelineTests(unittest.TestCase):
         os.chdir(self.work)
         env = {key: value for key, value in os.environ.items()
                if not key.startswith(('VIDU_', 'VOLC_', 'ARK_TTS_'))}
-        env_patch = patch.dict(os.environ, env, clear=True)
+        env_patch = patch.object(os, 'environ', env)
         env_patch.start()
         self.addCleanup(env_patch.stop)
         self.config = self.project / '.env'

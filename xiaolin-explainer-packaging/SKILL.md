@@ -1,15 +1,22 @@
 ---
 name: xiaolin-explainer-packaging
-description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包装；含口播闭环：豆包语音合成 3.0 / edge 逐句配音 + Vidu S3 数字人从一张人物图逐句生成 1920×1080 口播片段，自动生成 timeline.json 并接上分镜渲染与混音（也支持直接包装已有口播视频）；含素材工具：YouTube 搜索/下载 1080p、联系表、镜头切点、裁 1920×1080/24fps、24fps 抽帧、逐帧抠像 PNG 序列（add_cut 叠加）和原声波形/剪口（bite + make_bites）。包含 Remotion 版式组件库（巨型数字、卡片墙、白卡图表、整页文档荧光笔、真实网页截图荧光笔和聚光、真实 Logo、实体卡、大公式条、白底计算器、折线图、时间轴、饼图和环形图、流程图、树状拆解、世界地图（国家上色和航线）、左右对比、关系图（持股和资金流）、片名和章节卡、画中画、转场），每期按选题定制画法（版式只当骨架，压在选题的真实照片上，放本期生成的道具：道具骑在折线头上、把实物切成饼图、载具沿航线开、象形图堆叠和网格、角色节点和沿边流动的道具），20 种道具画风（贴纸、剪纸、粉笔、黏土、软胶玩具、复古广告、孔版、扁平杂志、单线、波普、实物棚拍、水彩、版画、木刻、水墨、拼贴、白线稿、剖视图、霓虹、像素，每种带提示词、小样和阴影方式），8 套不绑定选题的整体画风（剪纸印刷、报刊纸本、复古终端、纸币雕版、档案证据墙、黑板粉笔、像素关卡、吉卜力水彩，各有专属底图、材质、字体、动效和片名片尾，换一个词整片换风格；另保留工程蓝图、桌面实物、现代杂志等旧主题），资料检索规范（每种版式要查的数据和原文、来源分级、事实文件模板、网页截图和原文定位脚本、Wikimedia Commons 照片和 Logo 下载脚本）、按台词关键词计时的分镜 API、分块渲染、人声加音乐加合成音效的混音，以及逐帧质检。适用场景：把出镜口播片段包装成小Lin说式的讲解画面；复刻或改进"一口气了解……"类视频的图形语言；给已有口播视频重做讲解包装。
+description: 小Lin说（Xiao Lin Shuo）风格的 16:9 横屏财经、科普讲解视频包装，支持双路径：路径 A（16:9 有人出镜：支持已有口播视频，或豆包语音合成 3.0 / edge 逐句配音 + Vidu S3 数字人从一张人物图逐句生成 1920×1080 口播片段，自动生成 timeline.json 并接上分镜渲染与混音）与路径 B（16:9 无人出镜纯旁白：共用同一套 Remotion 引擎与吉卜力等 8 套主题，配无人规矩 references/nohost.md、静态时机预检 check_nohost.py、每镜开/中/末三帧审片与 motion_check.py 运动自检）；含素材工具：YouTube 搜索/下载 1080p、联系表、镜头切点、裁 1920×1080/24fps、24fps 抽帧、逐帧抠像 PNG 序列（add_cut 叠加）和原声波形/剪口（bite + make_bites）。包含 Remotion 版式组件库（巨型数字、卡片墙、白卡图表、整页文档荧光笔、真实网页截图荧光笔和聚光、真实 Logo、实体卡、大公式条、白底计算器、折线图、时间轴、饼图和环形图、流程图、树状拆解、世界地图（国家上色和航线）、左右对比、关系图（持股和资金流）、片名和章节卡、画中画、转场），每期按选题定制画法（版式只当骨架，压在选题的真实照片上，放本期生成的道具：道具骑在折线头上、把实物切成饼图、载具沿航线开、象形图堆叠和网格、角色节点和沿边流动的道具），20 种道具画风，8 套不绑定选题的整体画风（剪纸印刷、报刊纸本、复古终端、纸币雕版、档案证据墙、黑板粉笔、像素关卡、吉卜力水彩），资料检索规范、按台词关键词计时的分镜 API、分块渲染、混音以及逐帧质检。适用场景：把出镜口播或纯旁白做成小Lin说式的 16:9 讲解视频。
 ---
 
 # 小Lin说讲解包装
 
-把一组出镜口播片段（A-roll）和台词，包装成小Lin说式的讲解视频。出镜画面由别的工具生成或拍摄。这个 skill 负责查包装要用的资料，以及讲解画面、字幕、转场和声音。
+把 16:9 横屏口播（有人出镜）或纯旁白（无人出镜）包装成小Lin说式的讲解视频。两条路径共用同一套 Remotion 引擎、8 套整体画风（含吉卜力水彩）、素材工具与混音质检管线：
+
+| 模式 | 适用场景 | 走法 |
+|---|---|---|
+| **路径 A：16:9 有人出镜** | 有真人口播视频，或上传人物图用豆包 TTS + Vidu S3 生成数字人口播 | 按本文原有流程（全屏 / 圆窗 / 竖窗画中画） |
+| **路径 B：16:9 无人出镜** | 只有选题、文案或纯旁白音频，明确不要主持人出镜（不得擅自生成数字人） | **先读 `references/nohost.md`**，全片 `aroll='hide'`，严格执行原速短稿、导演表确认、`check_nohost.py` 预检、每镜三帧审片与 `motion_check.py` |
 
 如果环境里有 `design-aesthetic-standard`，视觉和声音的创作判断同时遵循它。如果有 `video-generation`，出镜片段的生成和剪辑见它。
 
 ## 参考文档（按需读取）
+
+- `references/nohost.md`：**路径 B（16:9 无人出镜纯旁白）必读**。无主持人时的 5 条硬规矩、原速短稿与导演表前置确认、`check_nohost.py` 静态时机预检、每镜开/中/末三帧审片与 `motion_check.py` 运动自检。
 
 - `references/style-bible.md`：她的图形语言、6 条硬规则、色板、字体、画中画、转场统计、声音电平。规划场景前必须读。
 - `references/research.md`：每种版式要查什么资料、来源分级、去哪里查、真实网页截图和 Logo 怎么拿、图片和商标权利。规划场景时读。
@@ -21,8 +28,8 @@ description: 小Lin说（Xiao Lin Shuo）风格的财经、科普讲解视频包
 
 ## 环境
 
-- Node ≥ 18、ffmpeg、python3（带 numpy 和 Pillow）。`npm install` 和第一次渲染需要联网（Remotion 会下载 Chrome）。
-- 只在 macOS（Apple Silicon）上实测过。其他系统默认用软件渲染 `swangle`，可以用环境变量 `REMOTION_GL` 改。
+- Node ≥ 18、ffmpeg、python3（带 numpy 和 Pillow；跑 `motion_check.py` 另需 opencv-python）。`npm install` 和第一次渲染需要联网（Remotion 会下载 Chrome）。
+- macOS 和 Windows 默认走硬件加速 `angle`（Linux 默认 `swangle`），可以用环境变量 `REMOTION_GL` 显式覆盖。
 - 字体：模板带 8 个 SIL OFL 字体，许可证见 `templates/engine/public/fonts/LICENSES.txt`。优设标题黑（`YouShe.ttf`）可能不在包里。`new_project.sh` 会在 `$YOUSHE_TTF` 和常见字体目录里找；找不到时，提示用户从 https://www.uisdc.com/uisdc-first-free-font 下载，存为 `public/fonts/YouShe.ttf`。缺这个字体时，标题和字幕回退到思源黑体最粗字重（900），没有斜切，风格会明显变弱。
 - Remotion 许可：个人、3 人以内的公司和非营利组织可以免费使用，包括商用。4 人以上的公司要买公司授权（https://www.remotion.pro/license）。
 - 配音和数字人（可选，按需配置）：工程根目录或 skill 根目录的 `.env` 里写 `VOLC_SPEECH_API_KEY`（豆包语音合成 3.0）和 `VIDU_API_KEY`（Vidu S3 数字人），模板见 `.env.example`。只用已有口播视频时不需要这两个密钥；edge-tts 也不需要密钥。
@@ -112,9 +119,11 @@ python3 <skill>/scripts/gen_host.py . --image assets/host/portrait.png
 ### 6. 关键帧审片（最少 2 轮）
 
 ```bash
-python3 -c "import json;print(' '.join(str(f) for _,f in json.load(open('keyframes.json'))))" | xargs node render.mjs stills stills/k1
+python3 -c "import json;print(' '.join(str(f) for _,f in json.load(open('keyframes.json', encoding='utf-8-sig'))))" | xargs node render.mjs stills stills/k1
 python3 <skill>/scripts/sheet.py stills/k1 keyframes.json 6
 ```
+
+路径 B（无人出镜）在审片前必须先跑 `check_nohost.py` 静态预检，并改用其导出的 `keyframes_3x.json` 查每镜开 / 中 / 末三帧，详见 `references/nohost.md`。
 
 逐张查看拼图，按下面的审片清单修改，然后重渲染改过的帧。有她的原片时，截取同类版式的原帧并排对比。
 

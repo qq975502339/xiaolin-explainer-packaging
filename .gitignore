@@ -6,6 +6,7 @@ __pycache__/
 YouShe.ttf
 # local projects and render output
 /demo/
+/global-debt-*/
 *.mp4
 *.wav
 footage/

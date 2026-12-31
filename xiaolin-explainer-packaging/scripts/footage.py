@@ -122,8 +122,14 @@ elif cmd == 'sheet':
     out = Path('footage/sheets') / f'{f.stem}_{int(a)}.jpg'
     with tempfile.TemporaryDirectory(dir=out.parent) as work:
         tmp = Path(work) / out.name
+        font_opt = ''
+        if os.name == 'nt':
+            for fp in ('C:/Windows/Fonts/arial.ttf', 'C:/Windows/Fonts/consola.ttf', 'C:/Windows/Fonts/msyh.ttc'):
+                if Path(fp).is_file():
+                    font_opt = "fontfile='" + fp.replace(':', '\\:') + "':"
+                    break
         analyze(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(d), '-i', str(f), '-vf',
-                 f"fps=1/{step},scale=320:-2,drawtext=text='%{{pts\\:hms}}':x=4:y=4:fontsize=18:fontcolor=yellow:box=1:boxcolor=black@0.6,tile={cols}x{rows}",
+                 f"fps=1/{step},scale=320:-2,drawtext={font_opt}text='%{{pts\\:hms}}':x=4:y=4:fontsize=18:fontcolor=yellow:box=1:boxcolor=black@0.6,tile={cols}x{rows}",
                  '-frames:v', '1', str(tmp)])
         if not tmp.is_file() or not tmp.stat().st_size:
             sys.exit('未生成联系表，请检查时间范围和视频轨')

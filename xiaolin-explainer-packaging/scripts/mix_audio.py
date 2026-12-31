@@ -22,8 +22,13 @@ OUT = sys.argv[2] if len(sys.argv) > 2 else 'mix_raw.wav'
 sys.path.insert(0, ROOT)
 from story_core import load_timeline  # noqa: E402  (template copy lives in the project root)
 TL = load_timeline(TLP)
-EV = json.load(open(f'{ROOT}/sfx.json'))
-CFG = json.load(open(f'{ROOT}/project.json')) if os.path.exists(f'{ROOT}/project.json') else {}
+with open(f'{ROOT}/sfx.json', encoding='utf-8-sig') as fp:
+    EV = json.load(fp)
+if os.path.exists(f'{ROOT}/project.json'):
+    with open(f'{ROOT}/project.json', encoding='utf-8-sig') as fp:
+        CFG = json.load(fp)
+else:
+    CFG = {}
 TOTAL = TL[-1]['start'] + TL[-1]['dur']; NS = int(round(TOTAL * SR)) + SR
 rng = np.random.default_rng(7)
 BY = {s['id']: s for s in TL}
@@ -40,8 +45,11 @@ def T(v):
 
 
 def load(path, mono=False):
-    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1' if mono else '2', '-ar', str(SR), '-'],
-                                     capture_output=True).stdout, np.float32)
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '1' if mono else '2', '-ar', str(SR), '-'],
+                       capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        raise RuntimeError(f'ffmpeg failed decoding {path}: {r.stderr.decode("utf-8", "replace").strip()}')
+    a = np.frombuffer(r.stdout, np.float32)
     return a if mono else a.reshape(-1, 2)
 
 
@@ -51,10 +59,22 @@ def rms_db(x, gate=0.01):
 
 
 def fade(x, fi=0.008, fo=0.008):
-    n1, n2 = int(fi * SR), int(fo * SR)
+    n = len(x)
+    n1, n2 = min(n, max(0, int(fi * SR))), min(n, max(0, int(fo * SR)))
     if n1: x[:n1] *= np.linspace(0, 1, n1)[:, None] if x.ndim == 2 else np.linspace(0, 1, n1)
     if n2: x[-n2:] *= np.linspace(1, 0, n2)[:, None] if x.ndim == 2 else np.linspace(1, 0, n2)
     return x
+
+
+def box_smooth(x, k):
+    """O(N) centered moving average for long audio envelopes."""
+    if k <= 1 or len(x) == 0:
+        return x.astype(np.float32)
+    pad_l = k // 2
+    pad_r = k - 1 - pad_l
+    xp = np.pad(x.astype(np.float64), (pad_l, pad_r), mode='constant')
+    cs = np.concatenate(([0.0], np.cumsum(xp)))
+    return ((cs[k:] - cs[:-k]) / k).astype(np.float32)
 
 
 # ------------------------------------------------------------ voice
@@ -63,8 +83,11 @@ for s in TL:
     if s['kind'] != 'clip': continue
     sel = f"between(t\\,{s['tin']}\\,{s['tout']})" + ''.join(f"*not(between(t\\,{a}\\,{b}))" for a, b in s.get('cuts', []))
     src = P(s.get('src', f"clips/{s['id']}.mp4"))
-    a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-af', f"aselect='{sel}',asetpts=N/SR/TB,highpass=f=70",
-                                      '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout, np.float32).copy()
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-i', src, '-af', f"aselect='{sel}',asetpts=N/SR/TB,highpass=f=70",
+                        '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        raise RuntimeError(f'ffmpeg failed decoding voice {src}: {r.stderr.decode("utf-8", "replace").strip()}')
+    a = np.frombuffer(r.stdout, np.float32).copy()
     n = int(round(s['dur'] * SR)); a = np.pad(a, (0, max(0, n - len(a))))[:n]
     g = 10 ** ((CFG.get('voice_db', -19.5) - rms_db(a)) / 20) if np.any(a) else 1
     a = fade(a * g * s.get('gain', 1.0), 0.01, 0.02)
@@ -76,20 +99,30 @@ voice = np.where(pk > thr, np.sign(voice) * (thr + (pk - thr) / 3), voice).astyp
 music = np.zeros((NS, 2), np.float32); _cache = {}
 for m in CFG.get('music', []):
     if m['src'] not in _cache:
-        a = load(P(m['src'])); _cache[m['src']] = a * (10 ** ((-21.0 - rms_db(a, 0.005)) / 20))
-    a = _cache[m['src']]; t0, t1 = T(m['t0']), T(m['t1']); n = int((t1 - t0) * SR); src = int(m.get('off', 0) * SR)
+        a = load(P(m['src']))
+        if len(a) == 0:
+            raise RuntimeError(f'empty music track: {m["src"]}')
+        _cache[m['src']] = a * (10 ** ((-21.0 - rms_db(a, 0.005)) / 20))
+    a = _cache[m['src']]; t0, t1 = T(m['t0']), T(m['t1']); n = int((t1 - t0) * SR)
+    if n <= 0: continue
+    src = min(max(0, int(m.get('off', 0) * SR)), max(0, len(a) - 1))
     out = np.zeros((n, 2), np.float32); pos = 0
     while pos < n:
-        take = min(n - pos, len(a) - src); chunk = a[src:src + take].copy()
+        take = min(n - pos, len(a) - src)
+        if take <= 0:
+            raise RuntimeError(f'empty music loop slice for {m["src"]}')
+        chunk = a[src:src + take].copy()
         if pos > 0: xf = min(int(1.5 * SR), take); chunk[:xf] *= np.linspace(0, 1, xf)[:, None]
         out[pos:pos + take] += chunk; pos += take; src = min(int(10 * SR), len(a) // 3)
-    i0 = int(t0 * SR); act = voice_active[i0:i0 + n].astype(np.float32); act = np.pad(act, (0, n - len(act)))
-    k = int(0.25 * SR); env = np.convolve(act, np.ones(k) / k, mode='same')
+    i0 = int(t0 * SR); act = voice_active[i0:i0 + n].astype(np.float32); act = np.pad(act, (0, max(0, n - len(act))))[:n]
+    k = int(0.25 * SR); env = box_smooth(act, k)
     out *= (m.get('card', 0.8) + (m.get('clip', 0.26) - m.get('card', 0.8)) * env)[:, None]
-    out = fade(out, m.get('fi', 0.6), m.get('fo', 0.8)); music[i0:i0 + n] += out[: max(0, min(n, NS - i0))]
+    out = fade(out, m.get('fi', 0.6), m.get('fo', 0.8))
+    lim = max(0, min(n, NS - i0))
+    music[i0:i0 + lim] += out[:lim]
 if CFG.get('sting'):
     st = load(P(CFG['sting']['src']))[: 20 * SR]
-    mm = np.abs(st).mean(1); k = int(0.02 * SR); env = np.convolve(mm, np.ones(k) / k, mode='same')
+    mm = np.abs(st).mean(1); k = int(0.02 * SR); env = box_smooth(mm, k)
     boom = np.argmax(np.diff(env[::k])[: int(12 * SR / k)]) * k / SR; at = T(CFG['sting']['at'])
     s0 = int(max(0, boom - 0.75) * SR); seg = st[s0:s0 + int(4.4 * SR)].copy()
     seg *= 0.5 / (np.abs(seg).max() + 1e-9); seg = fade(seg, 0.05, 1.2)
@@ -189,5 +222,8 @@ print('sfx events', cnt, '| levels under speech (dBFS RMS): voice', _db(voice[va
 print('target: voice about -20, music 12-16 dB below voice, sfx 20+ dB below voice')
 mix = mix[: int(round(TOTAL * SR))]; pk = np.abs(mix).max()
 mix = np.tanh(mix * 1.1) / np.tanh(1.1) if pk > 0.95 else mix
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-c:a', 'pcm_s24le', OUT], input=mix.astype(np.float32).tobytes())
+r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-c:a', 'pcm_s24le', OUT],
+                   input=mix.astype(np.float32).tobytes(), capture_output=True)
+if r.returncode != 0:
+    raise RuntimeError(f'ffmpeg output failed: {r.stderr.decode("utf-8", "replace").strip()}')
 print('wrote', OUT, round(len(mix) / SR, 2), 's peak', round(float(pk), 3))

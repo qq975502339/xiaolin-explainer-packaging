@@ -5,15 +5,16 @@ const [mode, ...rest] = process.argv.slice(2);
 const t0 = Date.now();
 const serveUrl = await bundle({entryPoint: path.resolve('src/index.ts'), publicDir: path.resolve('public')});
 console.log('bundled', ((Date.now() - t0) / 1000).toFixed(1) + 's');
-const browser = await openBrowser('chrome', {chromiumOptions: {gl: process.env.REMOTION_GL || (process.platform === 'darwin' ? 'angle' : 'swangle')}});
+const browser = await openBrowser('chrome', {chromiumOptions: {gl: process.env.REMOTION_GL || (process.platform === 'darwin' || process.platform === 'win32' ? 'angle' : 'swangle')}});
 const composition = await selectComposition({serveUrl, id: 'Main', puppeteerInstance: browser});
+let failed = 0;
 if (mode === 'stills') {
   const out = rest[0];
   for (const fr of rest.slice(1).map(Number)) {
     try {
       await renderStill({composition, serveUrl, output: `${out}/f_${String(fr).padStart(5, '0')}.png`, frame: fr, puppeteerInstance: browser, timeoutInMilliseconds: 120000});
       process.stdout.write(`still ${fr}\n`);
-    } catch (err) {console.log(`FAIL ${fr}: ${String(err.message || err).slice(0, 400)}`);}
+    } catch (err) {failed += 1; console.log(`FAIL ${fr}: ${String(err.message || err).slice(0, 400)}`);}
   }
 } else if (mode === 'video') {
   const [out, a, b, conc] = rest;
@@ -24,3 +25,4 @@ if (mode === 'stills') {
 }
 await browser.close({silent: true});
 console.log('done', ((Date.now() - t0) / 1000).toFixed(1) + 's');
+if (failed > 0) process.exit(1);

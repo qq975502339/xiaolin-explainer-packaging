@@ -8,14 +8,19 @@ from PIL import Image, ImageDraw
 P = os.getcwd(); VIDEO = sys.argv[1] if len(sys.argv) > 1 else "video.mp4"; STEP = int(sys.argv[2]) if len(sys.argv) > 2 else 72
 VID = VIDEO if os.path.isabs(VIDEO) else f"{P}/{VIDEO}"; D = f"{P}/stills/audit"; os.makedirs(f"{D}/v", exist_ok=True); os.makedirs(f"{D}/s", exist_ok=True)
 SKIP = os.environ.get("SKIP") == "1"
-TOTALF = int(round(json.load(open(f"{P}/src/data/shots.json"))["total"] * 24))
+with open(f"{P}/src/data/shots.json", encoding="utf-8-sig") as fp:
+    TOTALF = int(round(json.load(fp)["total"] * 24))
 frames = list(range(0, TOTALF, STEP))
+render_failed = False
 if not SKIP:
   for f in glob.glob(f"{D}/v/*.png") + glob.glob(f"{D}/s/*.png"): os.remove(f)
   subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", VID, "-vf", f"select='not(mod(n\\,{STEP}))'", "-fps_mode", "passthrough", f"{D}/v/v_%05d.png"], check=True)
 env = dict(os.environ)
 for i in (range(0, len(frames), 60) if not SKIP else []):
-    subprocess.run(["node", "render.mjs", "stills", f"{D}/s"] + [str(x) for x in frames[i:i + 60]], cwd=P, env=env, capture_output=True)
+    proc = subprocess.run(["node", "render.mjs", "stills", f"{D}/s"] + [str(x) for x in frames[i:i + 60]], cwd=P, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        render_failed = True
+        print(f"ERROR render.mjs stills exited with code {proc.returncode}: {(proc.stderr or proc.stdout).strip()[-400:]}", file=sys.stderr)
 res = []
 for k, fr in enumerate(frames):
     vp, sp = f"{D}/v/v_{k + 1:05d}.png", f"{D}/s/f_{fr:05d}.png"
@@ -25,11 +30,16 @@ for k, fr in enumerate(frames):
     d = np.abs(a - b).mean(2)
     blk = d[: 540 // 20 * 20, : 960 // 20 * 20].reshape(27, 20, 48, 20).mean((1, 3))
     res.append((fr, float(d.mean()), float(blk.max())))
-json.dump(res, open(f"{D}/audit.json", "w"))
+with open(f"{D}/audit.json", "w", encoding="utf-8") as fp:
+    json.dump(res, fp)
+valid = [r for r in res if r[1] >= 0]
 miss = [r for r in res if r[1] < 0]
-bad = sorted([r for r in res if r[2] > 38], key=lambda r: -r[2])
+bad = sorted([r for r in valid if r[2] > 38], key=lambda r: -r[2])
 print("frames", len(res), "missing", len(miss), "flagged", len(bad))
-print("mean diff median", round(float(np.median([r[1] for r in res if r[1] >= 0])), 2), "block max p95", round(float(np.percentile([r[2] for r in res if r[2] >= 0], 95)), 1))
+if valid:
+    print("mean diff median", round(float(np.median([r[1] for r in valid])), 2), "block max p95", round(float(np.percentile([r[2] for r in valid], 95)), 1))
+else:
+    print("ERROR no valid sampled frames to compare", file=sys.stderr)
 for r in bad[:24]: print("flag", r[0], f"t={r[0] / 24:.1f}s", round(r[1], 1), round(r[2], 1))
 if bad:
     sh = Image.new("RGB", (960, 290 * min(8, len(bad))), "black"); dr = ImageDraw.Draw(sh)
@@ -39,3 +49,5 @@ if bad:
         sh.paste(Image.open(f"{D}/s/f_{r[0]:05d}.png").convert("RGB").resize((480, 270)), (480, i * 290))
         dr.text((6, i * 290 + 272), f"frame {r[0]}  video | still  blockmax {r[2]:.0f}", fill="yellow")
     sh.save(f"{D}/flagged.jpg", quality=85)
+if render_failed or miss or not valid or bad:
+    sys.exit(1)
